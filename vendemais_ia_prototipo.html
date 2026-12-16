@@ -103,8 +103,13 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:
     <label>Mensagem</label>
 
     <textarea id="atMsg" placeholder="Digite sua mensagem"></textarea>
+   <p><b>Mensagens prontas:</b></p>
 
-    <button class="btn" onclick="
+<button type="button" onclick="document.getElementById('atMsg').value='Olá! Seja bem-vindo(a)! Como posso ajudar?'">Saudação</button>
+
+<button type="button" onclick="document.getElementById('atMsg').value='Esse produto ainda está disponível! Gostaria de reservar?'">Produto disponível</button>
+
+<button type="button" onclick="document.getElementById('atMsg').value='Obrigado pela compra! Volte sempre!'">Agradecimento</button> <button class="btn" onclick="
 
       const p=document.getElementById('atTelefone').value.replace(/\D/g,'');
 
