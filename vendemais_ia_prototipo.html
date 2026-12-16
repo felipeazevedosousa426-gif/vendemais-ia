@@ -22,7 +22,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:
     <button class="active" data-page="inicio">⌂ &nbsp; Visão geral</button>
     <button data-page="produtos">▦ &nbsp; Produtos</button>
     <button data-page="marketing">✦ &nbsp; Marketing IA</button>
-    <button data-page="vitrine">▣ &nbsp; Vitrine digital</button>
+    <button data-page="atendimento">▣ &nbsp; Vitrine digital</button>
   </nav>
   <div class="side-note"><b>Primeira versão gratuita</b><br>Seus dados ficam salvos neste navegador. Faça backup antes de trocar de aparelho.</div>
 </aside>
@@ -82,7 +82,49 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:
  <div class="heading"><div><div class="eyebrow">Mostre o que sua loja vende</div><h1>Vitrine digital</h1><p>Uma lista simples dos seus produtos para compartilhar.</p></div><button class="btn secondary" onclick="shareStore()">Compartilhar vitrine</button></div>
  <div id="storefront" class="tools"></div>
 </section>
-<div class="footer">VendeMais IA • Protótipo inicial gratuito • Seus dados ficam neste dispositivo</div>
+
+
+<section class="page" id="atendimento">
+
+  <h1>Atendimento</h1>
+
+  <p>Atenda seus clientes pelo WhatsApp.</p>
+
+  <div class="panel">
+
+    <label>Nome do cliente</label>
+
+    <input id="atNome" placeholder="Nome">
+
+    <label>WhatsApp com DDD</label>
+
+    <input id="atTelefone" placeholder="5599999999999">
+
+    <label>Mensagem</label>
+
+    <textarea id="atMsg" placeholder="Digite sua mensagem"></textarea>
+
+    <button class="btn" onclick="
+
+      const p=document.getElementById('atTelefone').value.replace(/\D/g,'');
+
+      const m=document.getElementById('atMsg').value;
+
+      if(!p || !m.trim()){
+
+        alert('Preencha telefone e mensagem');
+
+      }else{
+
+        window.open('https://wa.me/'+p+'?text='+encodeURIComponent(m),'_blank');
+
+      }
+
+    ">Abrir WhatsApp</button>
+
+  </div>
+
+</section><div class="footer">VendeMais IA • Protótipo inicial gratuito • Seus dados ficam neste dispositivo</div>
 </div>
 </main>
 </div>
