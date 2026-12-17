@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1769e0">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>VendeMais IA</title>
 <style>
 :root{--blue:#1769e0;--blue2:#eaf2ff;--ink:#17243a;--muted:#68758a;--line:#e5ebf3;--bg:#f5f8fc;--white:#fff;--green:#12805c;--shadow:0 12px 34px rgba(24,54,96,.08)}
@@ -225,6 +226,12 @@ body{background:var(--bg);color:var(--ink)}
 </div>
 <script>
 const KEY='vendemaisia_products_v1';
+// Conexão Supabase do VendeMais IA
+const SUPABASE_URL='https://peaczcrbmsxaoeddopwx.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_aC9_dzfrqdZOYdCs14506Q_rr8DdvZG';
+const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let cloudReady=false;
+let cloudBusy=false;
 let products=JSON.parse(localStorage.getItem(KEY)||'[]');
 const SALES_KEY='vendemaisia_sales_v1';
 let sales=JSON.parse(localStorage.getItem(SALES_KEY)||'[]');
@@ -233,13 +240,63 @@ let currentOutput='';
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render();}
 function saveSales(){localStorage.setItem(SALES_KEY,JSON.stringify(sales));renderSales();}
+function cloudStatus(message, bad=false){
+ let el=document.getElementById('cloudStatus');
+ if(!el){el=document.createElement('div');el.id='cloudStatus';el.className='notice';document.querySelector('.topbar').after(el);}
+ el.textContent=message;el.style.background=bad?'#fff4f2':'#f1f6ff';el.style.borderColor=bad?'#ffd6cf':'#dfebff';el.style.color=bad?'#a33b2b':'#536783';
+}
+function toCloud(p){return {nome:p.name,preco:p.price,estoque:p.stock,categoria:p.category||'',descricao:p.desc||''};}
+function fromCloud(row){return {id:String(row.id),name:row.nome||'',price:Number(row.preco||0),stock:Number(row.estoque||0),category:row.categoria||'',desc:row.descricao||''};}
+async function loadCloudProducts(){
+ if(!supabaseClient){cloudStatus('Não foi possível iniciar a biblioteca de conexão. Verifique sua internet e recarregue.',true);return;}
+ cloudBusy=true;cloudStatus('Conectando ao banco de dados...');
+ try{
+  const {data,error}=await supabaseClient.from('produtos').select('id,nome,preco,estoque,categoria,descricao').order('created_at',{ascending:true});
+  if(error)throw error;
+  const cloudRows=data||[];
+  // Preserve and migrate products already stored on this device when the cloud table is empty.
+  if(cloudRows.length===0 && products.length>0){
+   cloudStatus('Enviando seus produtos já cadastrados para o Supabase...');
+   const localProducts=[...products];
+   const migrated=[];
+   for(const item of localProducts){
+    const {data:inserted,error:insertError}=await supabaseClient.from('produtos').insert(toCloud(item)).select('id,nome,preco,estoque,categoria,descricao').single();
+    if(insertError)throw insertError;
+    migrated.push(fromCloud(inserted));
+   }
+   products=migrated;save();cloudReady=true;
+   cloudStatus('Conectado! Seus produtos deste aparelho foram transferidos para o Supabase.');
+  }else{
+   products=cloudRows.map(fromCloud);cloudReady=true;save();
+   cloudStatus('Conectado ao Supabase. Seus produtos estão sendo carregados da nuvem.');
+  }
+ }catch(err){
+  cloudReady=false;cloudStatus('Não foi possível carregar do Supabase: '+(err.message||'verifique as permissões da tabela produtos')+'. Seus dados locais foram mantidos.',true);
+ }
+ cloudBusy=false;
+}
+async function saveProductToCloud(item, existingId){
+ if(!cloudReady)throw new Error('O banco ainda não está conectado. Confira a mensagem no topo do aplicativo.');
+ if(existingId){
+  const {data,error}=await supabaseClient.from('produtos').update(toCloud(item)).eq('id',existingId).select('id').single();
+  if(error)throw error;return String(data.id);
+ }else{
+  const {data,error}=await supabaseClient.from('produtos').insert(toCloud(item)).select('id').single();
+  if(error)throw error;return String(data.id);
+ }
+}
+async function deleteProductFromCloud(id){
+ if(!cloudReady)throw new Error('O banco ainda não está conectado.');
+ const {error}=await supabaseClient.from('produtos').delete().eq('id',id);
+ if(error)throw error;
+}
 
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const names={inicio:'Visão geral',produtos:'Produtos',marketing:'Marketing IA',vitrine:'Vitrine digital',atendimento:'Atendimento',vendas:'Vendas'};document.getElementById('topTitle').textContent=names[id];}
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
 function resetProduct(){document.getElementById('productForm').reset();document.getElementById('editId').value='';document.getElementById('pstock').value=0;document.getElementById('saveProduct').textContent='Salvar produto';}
-document.getElementById('productForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('editId').value;const item={id:id||String(Date.now()),name:document.getElementById('pname').value.trim(),category:document.getElementById('pcat').value.trim(),price:Number(document.getElementById('pprice').value),stock:Number(document.getElementById('pstock').value||0),desc:document.getElementById('pdesc').value.trim()};if(id)products=products.map(p=>p.id===id?item:p);else products.push(item);save();resetProduct();});
+document.getElementById('productForm').addEventListener('submit',async e=>{e.preventDefault();if(cloudBusy)return;const id=document.getElementById('editId').value;const item={id:id||'',name:document.getElementById('pname').value.trim(),category:document.getElementById('pcat').value.trim(),price:Number(document.getElementById('pprice').value),stock:Number(document.getElementById('pstock').value||0),desc:document.getElementById('pdesc').value.trim()};const btn=document.getElementById('saveProduct');btn.disabled=true;btn.textContent='Salvando...';try{item.id=await saveProductToCloud(item,id);if(id)products=products.map(p=>p.id===id?item:p);else products.push(item);save();resetProduct();cloudStatus('Produto salvo no Supabase com sucesso!');}catch(err){cloudStatus('Falha ao salvar na nuvem: '+(err.message||'erro desconhecido')+'. O produto não foi marcado como salvo.',true);alert('Não foi possível salvar no banco: '+(err.message||'verifique as permissões no Supabase.'));}finally{btn.disabled=false;btn.textContent=id?'Atualizar produto':'Salvar produto';}});
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;document.getElementById('editId').value=p.id;document.getElementById('pname').value=p.name;document.getElementById('pcat').value=p.category;document.getElementById('pprice').value=p.price;document.getElementById('pstock').value=p.stock;document.getElementById('pdesc').value=p.desc;document.getElementById('saveProduct').textContent='Atualizar produto';showPage('produtos');window.scrollTo({top:0,behavior:'smooth'});}
-function deleteProduct(id){if(confirm('Excluir este produto?')){products=products.filter(p=>p.id!==id);save();}}
+async function deleteProduct(id){if(confirm('Excluir este produto?')){try{await deleteProductFromCloud(id);products=products.filter(p=>p.id!==id);save();cloudStatus('Produto excluído do Supabase.');}catch(err){alert('Não foi possível excluir no banco: '+(err.message||'erro desconhecido'));cloudStatus('Falha ao excluir no Supabase.',true);}}}
 function render(){document.getElementById('statProducts').textContent=products.length;document.getElementById('statStock').textContent=products.reduce((s,p)=>s+p.stock,0);document.getElementById('statValue').textContent=money(products.reduce((s,p)=>s+p.price*p.stock,0));const low=products.filter(p=>p.stock<=5);document.getElementById('statLow').textContent=low.length;document.getElementById('lowStock').innerHTML=low.length?low.map(p=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><span class="pill">${p.stock} un.</span></div>`).join(''):'<div class="empty">Nenhum produto com estoque baixo.</div>';
 const q=(document.getElementById('searchProducts')?.value||'').toLowerCase();const list=products.filter(p=>(p.name+' '+p.category).toLowerCase().includes(q));document.getElementById('productRows').innerHTML=list.length?list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.desc)}</span></td><td>${esc(p.category||'—')}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><div class="row-actions"><button class="linkbtn" onclick="editProduct('${p.id}')">Editar</button><button class="linkbtn" onclick="deleteProduct('${p.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhum produto encontrado. Cadastre o primeiro acima.</td></tr>';
 refreshSaleProducts();const phoneField=document.getElementById('storeWhatsApp');if(phoneField && document.activeElement!==phoneField)phoneField.value=localStorage.getItem(STORE_PHONE_KEY)||'';document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><div class="row-actions"><button class="btn" ${p.stock<=0?'disabled':''} onclick="buyProduct('${p.id}')">Comprar pelo WhatsApp</button><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></div></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
@@ -304,6 +361,9 @@ function shareStore(){if(!products.length){alert('Cadastre produtos antes de com
 render();
 renderSales();
 const savedStorePhone=document.getElementById('storeWhatsApp');if(savedStorePhone)savedStorePhone.value=localStorage.getItem(STORE_PHONE_KEY)||'';
+loadCloudProducts();
 </script>
 </body>
 </html>
+<script>
+</script>
