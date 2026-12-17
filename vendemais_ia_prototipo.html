@@ -9,43 +9,37 @@
 :root{--blue:#1769e0;--blue2:#eaf2ff;--ink:#17243a;--muted:#68758a;--line:#e5ebf3;--bg:#f5f8fc;--white:#fff;--green:#12805c;--shadow:0 12px 34px rgba(24,54,96,.08)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
-.sidebar{background:#fff;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:11px;padding:0 9px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#1769e0,#55a4ff);display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px}.brand b{font-size:19px;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#58667b;text-align:left;padding:12px 13px;border-radius:11px;font-weight:600}.nav button.active,.nav button:hover{background:var(--blue2);color:var(--blue)}.side-note{margin-top:auto;background:#f2f7ff;border:1px solid #dce9ff;padding:14px;border-radius:14px;color:#52637c;font-size:12px}.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:5}.topbar strong{font-size:14px}.topbar span{color:var(--muted);font-size:13px}.content{max-width:1180px;margin:auto;padding:30px 32px 60px}.page{display:none}.page.active{display:block}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}.heading h1{margin:4px 0;font-size:28px;letter-spacing:-.8px}.heading p{margin:0;color:var(--muted)}.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;box-shadow:0 5px 14px rgba(23,105,224,.18)}.btn.secondary{background:#edf4ff;color:var(--blue);box-shadow:none}.btn.ghost{background:#fff;color:#52637c;border:1px solid var(--line);box-shadow:none}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat,.panel,.tool-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:18px}.stat small{color:var(--muted);font-weight:600}.stat strong{display:block;font-size:27px;margin-top:6px;letter-spacing:-.7px}.stat em{font-style:normal;color:var(--green);font-size:12px}.grid2{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}.panel{padding:20px}.panel h2{font-size:16px;margin:0 0 14px}.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.quick button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;text-align:left;color:var(--ink);font-weight:700}.quick button span{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:4px}.quick button:hover{border-color:#a9caff;background:#f8fbff}.notice{background:#f2f7ff;border:1px solid #dce9ff;color:#536783;padding:13px 15px;border-radius:12px;font-size:13px;margin-top:14px}.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:13px;font-weight:700;color:#45536a}.field input,.field textarea,.field select{width:100%;border:1px solid #dbe3ee;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field textarea:focus{border-color:#78aaff;box-shadow:0 0 0 3px #eaf2ff}.field textarea{min-height:100px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px;border:1px solid var(--line);padding:10px 12px;border-radius:10px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:560px}.table th,.table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.empty{text-align:center;color:var(--muted);padding:25px}.pill{background:#edf4ff;color:var(--blue);padding:4px 8px;border-radius:99px;font-size:11px;font-weight:700}.output{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);padding:15px;border-radius:12px;min-height:90px;color:#34445c}.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tool-card{padding:18px}.tool-icon{width:38px;height:38px;border-radius:12px;background:var(--blue2);display:grid;place-items:center;color:var(--blue);font-size:19px}.tool-card h3{font-size:15px;margin:12px 0 4px}.tool-card p{font-size:12px;color:var(--muted);margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px}.row-actions{display:flex;gap:7px}.linkbtn{border:0;background:none;color:var(--blue);font-weight:700;padding:4px}.footer{text-align:center;color:#8a96a8;font-size:11px;padding:20px}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:11px;padding:0 9px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#1769e0,#55a4ff);display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px}.brand b{font-size:19px;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#58667b;text-align:left;padding:12px 13px;border-radius:11px;font-weight:600}.nav button.active,.nav button:hover{background:var(--blue2);color:var(--blue)}.side-note{margin-top:auto;background:#f2f7ff;border:1px solid #dce9ff;padding:14px;border-radius:14px;color:#52637c;font-size:12px}.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:5}.topbar strong{font-size:14px}.topbar span{color:var(--muted);font-size:13px}.content{max-width:1180px;margin:auto;padding:30px 32px 60px}.page{display:none}.page.active{display:block}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}.heading h1{margin:4px 0;font-size:28px;letter-spacing:-.8px}.heading p{margin:0;color:var(--muted)}.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;box-shadow:0 5px 14px rgba(23,105,224,.18)}.btn.secondary{background:#edf4ff;color:var(--blue);box-shadow:none}.btn.ghost{background:#fff;color:#52637c;border:1px solid var(--line);box-shadow:none}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat,.panel,.tool-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:18px}.stat small{color:var(--muted);font-weight:600}.stat strong{display:block;font-size:27px;margin-top:6px;letter-spacing:-.7px}.stat em{font-style:normal;color:var(--green);font-size:12px}.grid2{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}.panel{padding:20px}.panel h2{font-size:16px;margin:0 0 14px}.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.quick button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;text-align:left;color:var(--ink);font-weight:700}.quick button span{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:4px}.quick button:hover{border-color:#a9caff;background:#f8fbff}.notice{background:#f2f7ff;border:1px solid #dce9ff;color:#536783;padding:13px 15px;border-radius:12px;font-size:13px;margin-top:14px}.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:13px;font-weight:700;color:#45536a}.field input,.field textarea,.field select{width:100%;border:1px solid #dbe3ee;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field textarea:focus{border-color:#78aaff;box-shadow:0 0 0 3px #eaf2ff}.field textarea{min-height:100px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px;border:1px solid var(--line);padding:10px 12px;border-radius:10px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:560px}.table th,.table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.empty{text-align:center;color:var(--muted);padding:25px}.pill{background:#edf4ff;color:var(--blue);padding:4px 8px;border-radius:99px;font-size:11px;font-weight:700}.output{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);padding:15px;border-radius:12px;min-height:90px;color:#34445c}.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tool-card{padding:18px}.tool-icon{width:38px;height:38px;border-radius:12px;background:var(--blue2);display:grid;place-items:center;color:var(--blue);font-size:19px}.tool-card h3{font-size:15px;margin:12px 0 4px}.tool-card p{font-size:12px;color:var(--muted);margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px}.row-actions{display:flex;gap:7px}.linkbtn{border:0;background:none;color:var(--blue);font-weight:700;padding:4px}.quick-replies{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.quick-replies button{border:1px solid #dbe3ee;background:#edf4ff;color:#1769e0;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700}.footer{text-align:center;color:#8a96a8;font-size:11px;padding:20px}
 @media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{padding:12px 14px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:0 4px}.nav{display:flex;overflow:auto;padding-bottom:2px}.nav button{white-space:nowrap;padding:9px 11px}.side-note{display:none}.topbar{height:54px;padding:0 18px}.content{padding:22px 16px 45px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.tools{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.heading{display:block}.heading .btn{margin-top:14px}.heading h1{font-size:24px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.quick{grid-template-columns:1fr 1fr}.tools{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.topbar span{display:none}}
-@media (max-width:520px) {
-  body {
-    overflow-x: hidden;
-  }
 
-  #atendimento {
-    width: 100%;
-    overflow-x: hidden;
-  }
+/* Layout mobile reforçado: evita rolagem lateral no iPhone */
+@media (max-width: 520px) {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; max-width: 100%; overflow-x: clip; }
+  .app { display: block; width: 100%; max-width: 100%; min-width: 0; }
+  .sidebar, .main, .content, .page { width: 100%; max-width: 100%; min-width: 0; }
+  .sidebar { padding: 12px 12px 10px; }
+  .brand { min-width: 0; }
+  .brand > div:last-child { min-width: 0; }
+  .nav { display: flex; width: 100%; max-width: 100%; overflow-x: auto; }
+  .nav button { flex: 0 0 auto; white-space: nowrap; }
+  .topbar { width: 100%; max-width: 100%; padding: 0 14px; }
+  .content { padding: 18px 14px 36px; overflow: hidden; }
+  .heading { display: block; width: 100%; min-width: 0; }
+  .heading > div { min-width: 0; max-width: 100%; }
+  .heading h1, .heading p { max-width: 100%; overflow-wrap: anywhere; word-break: normal; }
+  .stats { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .stat, .panel, .tool-card { width: 100%; max-width: 100%; min-width: 0; }
+  .grid2, .tools, .formgrid, .quick { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .field, .field input, .field textarea, .field select,
+  input, textarea, select, button { max-width: 100%; min-width: 0; }
+  .tablewrap { width: 100%; max-width: 100%; overflow-x: auto; }
+  .row-actions { flex-wrap: wrap; }
+  img, video, iframe { max-width: 100%; }
+}
 
-  #atendimento .panel {
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  #atendimento .panel label {
-    display: block;
-    margin: 12px 0 6px;
-  }
-
-  #atendimento .panel input,
-  #atendimento .panel textarea {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  #atendimento .panel button {
-    margin: 5px 4px 5px 0;
-    max-width: 100%;
-  }
-}</style>
+</style>
 </head>
 <body>
 <div class="app">
@@ -55,7 +49,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:
     <button class="active" data-page="inicio">⌂ &nbsp; Visão geral</button>
     <button data-page="produtos">▦ &nbsp; Produtos</button>
     <button data-page="marketing">✦ &nbsp; Marketing IA</button>
-    <button data-page="atendimento">▣ &nbsp; Vitrine digital</button>
+    <button data-page="vitrine">▣ &nbsp; Vitrine digital</button>
+     <button data-page="atendimento">☎ &nbsp; Atendimento</button>
   </nav>
   <div class="side-note"><b>Primeira versão gratuita</b><br>Seus dados ficam salvos neste navegador. Faça backup antes de trocar de aparelho.</div>
 </aside>
@@ -115,54 +110,26 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:
  <div class="heading"><div><div class="eyebrow">Mostre o que sua loja vende</div><h1>Vitrine digital</h1><p>Uma lista simples dos seus produtos para compartilhar.</p></div><button class="btn secondary" onclick="shareStore()">Compartilhar vitrine</button></div>
  <div id="storefront" class="tools"></div>
 </section>
-
-
 <section class="page" id="atendimento">
-
-  <h1>Atendimento</h1>
-
-  <p>Atenda seus clientes pelo WhatsApp.</p>
-
+  <div class="heading"><div><div class="eyebrow">Relacionamento com clientes</div><h1>Atendimento</h1><p>Prepare uma mensagem e continue a conversa pelo WhatsApp.</p></div></div>
   <div class="panel">
-
-    <label>Nome do cliente</label>
-
-    <input id="atNome" placeholder="Nome">
-
-    <label>WhatsApp com DDD</label>
-
-    <input id="atTelefone" placeholder="5599999999999">
-
-    <label>Mensagem</label>
-
-    <textarea id="atMsg" placeholder="Digite sua mensagem"></textarea>
-   <p><b>Mensagens prontas:</b></p>
-
-<button type="button" onclick="document.getElementById('atMsg').value='Olá! Seja bem-vindo(a)! Como posso ajudar?'">Saudação</button>
-
-<button type="button" onclick="document.getElementById('atMsg').value='Esse produto ainda está disponível! Gostaria de reservar?'">Produto disponível</button>
-
-<button type="button" onclick="document.getElementById('atMsg').value='Obrigado pela compra! Volte sempre!'">Agradecimento</button> <button class="btn" onclick="
-
-      const p=document.getElementById('atTelefone').value.replace(/\D/g,'');
-
-      const m=document.getElementById('atMsg').value;
-
-      if(!p || !m.trim()){
-
-        alert('Preencha telefone e mensagem');
-
-      }else{
-
-        window.open('https://wa.me/'+p+'?text='+encodeURIComponent(m),'_blank');
-
-      }
-
-    ">Abrir WhatsApp</button>
-
+   <div class="field"><label for="atNome">Nome do cliente</label><input id="atNome" placeholder="Ex.: Maria"></div>
+   <div class="field"><label for="atTelefone">WhatsApp do cliente (com DDD)</label><input id="atTelefone" type="tel" inputmode="tel" placeholder="Ex.: 5591999999999"></div>
+   <div class="field"><label>Mensagens prontas</label>
+    <div class="quick-replies">
+     <button type="button" onclick="useQuickReply('Olá! Seja bem-vindo(a)! Como posso ajudar?')">Boas-vindas</button>
+     <button type="button" onclick="useQuickReply('Olá! Esse produto ainda está disponível. Quer que eu confira os detalhes para você?')">Produto disponível</button>
+     <button type="button" onclick="useQuickReply('Posso reservar esse produto para você. Qual opção ou tamanho deseja?')">Fazer reserva</button>
+     <button type="button" onclick="useQuickReply('Obrigado pela sua compra! Agradecemos a preferência. Volte sempre!')">Agradecer compra</button>
+     <button type="button" onclick="useQuickReply('Olá! Passando para saber se ficou alguma dúvida. Estou à disposição para ajudar!')">Retomar contato</button>
+    </div>
+   </div>
+   <div class="field"><label for="atMensagem">Mensagem</label><textarea id="atMensagem" placeholder="Digite sua mensagem ou escolha uma mensagem pronta acima..."></textarea></div>
+   <button class="btn" type="button" onclick="openCustomerWhatsApp()">Abrir WhatsApp</button>
+   <div class="notice">As mensagens prontas apenas preenchem o campo acima. Você pode editar o texto antes de abrir o WhatsApp. O envio é feito por você dentro do WhatsApp.</div>
   </div>
-
-</section><div class="footer">VendeMais IA • Protótipo inicial gratuito • Seus dados ficam neste dispositivo</div>
+ </section>
+ <div class="footer">VendeMais IA • Protótipo inicial gratuito • Seus dados ficam neste dispositivo</div>
 </div>
 </main>
 </div>
@@ -172,7 +139,7 @@ let products=JSON.parse(localStorage.getItem(KEY)||'[]');
 let currentOutput='';
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render();}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const names={inicio:'Visão geral',produtos:'Produtos',marketing:'Marketing IA',vitrine:'Vitrine digital'};document.getElementById('topTitle').textContent=names[id];}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const names={inicio:'Visão geral',produtos:'Produtos',marketing:'Marketing IA',vitrine:'Vitrine digital',atendimento:'Atendimento'};document.getElementById('topTitle').textContent=names[id];}
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
 function resetProduct(){document.getElementById('productForm').reset();document.getElementById('editId').value='';document.getElementById('pstock').value=0;document.getElementById('saveProduct').textContent='Salvar produto';}
 document.getElementById('productForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('editId').value;const item={id:id||String(Date.now()),name:document.getElementById('pname').value.trim(),category:document.getElementById('pcat').value.trim(),price:Number(document.getElementById('pprice').value),stock:Number(document.getElementById('pstock').value||0),desc:document.getElementById('pdesc').value.trim()};if(id)products=products.map(p=>p.id===id?item:p);else products.push(item);save();resetProduct();});
@@ -181,6 +148,18 @@ function deleteProduct(id){if(confirm('Excluir este produto?')){products=product
 function render(){document.getElementById('statProducts').textContent=products.length;document.getElementById('statStock').textContent=products.reduce((s,p)=>s+p.stock,0);document.getElementById('statValue').textContent=money(products.reduce((s,p)=>s+p.price*p.stock,0));const low=products.filter(p=>p.stock<=5);document.getElementById('statLow').textContent=low.length;document.getElementById('lowStock').innerHTML=low.length?low.map(p=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><span class="pill">${p.stock} un.</span></div>`).join(''):'<div class="empty">Nenhum produto com estoque baixo.</div>';
 const q=(document.getElementById('searchProducts')?.value||'').toLowerCase();const list=products.filter(p=>(p.name+' '+p.category).toLowerCase().includes(q));document.getElementById('productRows').innerHTML=list.length?list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.desc)}</span></td><td>${esc(p.category||'—')}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><div class="row-actions"><button class="linkbtn" onclick="editProduct('${p.id}')">Editar</button><button class="linkbtn" onclick="deleteProduct('${p.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhum produto encontrado. Cadastre o primeiro acima.</td></tr>';
 document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
+function useQuickReply(message){
+ const name=document.getElementById('atNome').value.trim();
+ document.getElementById('atMensagem').value=name?message.replace('Olá!',`Olá, ${name}!`):message;
+}
+function openCustomerWhatsApp(){
+ const phone=document.getElementById('atTelefone').value.replace(/\\D/g,'');
+ const message=document.getElementById('atMensagem').value.trim();
+ if(!phone){alert('Digite o WhatsApp com código do país e DDD. Ex.: 5591999999999');return;}
+ if(phone.length<12||phone.length>13){alert('Confira o número. Use 55 + DDD + telefone.');return;}
+ if(!message){alert('Digite uma mensagem ou escolha uma mensagem pronta.');return;}
+ window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank');
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 document.getElementById('searchProducts').addEventListener('input',render);
 function generateCopy(){const type=document.getElementById('mtype').value;const name=document.getElementById('mproduct').value.trim()||'nosso produto';const price=document.getElementById('mprice').value.trim();const audience=document.getElementById('maudience').value.trim();const details=document.getElementById('mfeatures').value.trim();const priceText=price?' por '+price:'';const detailText=details?' '+details+'.':'';const who=audience?' Pensado especialmente para '+audience+'.':'';let text='';
