@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1769e0">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>VendeMais IA</title>
 <style>
 :root{--blue:#1769e0;--blue2:#eaf2ff;--ink:#17243a;--muted:#68758a;--line:#e5ebf3;--bg:#f5f8fc;--white:#fff;--green:#12805c;--shadow:0 12px 34px rgba(24,54,96,.08)}
@@ -106,7 +107,7 @@ body{background:var(--bg);color:var(--ink)}
   <nav class="nav" id="nav">
     <button class="active" data-page="inicio">⌂ &nbsp; Visão geral</button>
     <button data-page="produtos">▦ &nbsp; Produtos</button>
-    <button data-page="vendas">＄ &nbsp; Vendas</button>
+    <button data-page="vendas">💰 &nbsp; Vendas</button>
     <button data-page="marketing">✦ &nbsp; Marketing IA</button>
     <button data-page="vitrine">▣ &nbsp; Vitrine digital</button>
      <button data-page="atendimento">☎ &nbsp; Atendimento</button>
@@ -152,22 +153,26 @@ body{background:var(--bg);color:var(--ink)}
  <div class="panel" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0">Catálogo</h2><input id="searchProducts" placeholder="Buscar produto..." aria-label="Buscar produto"></div><div class="tablewrap"><table class="table"><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
 </section>
 <section class="page" id="vendas">
- <div class="heading"><div><div class="eyebrow">Controle de vendas</div><h1>Registrar venda</h1><p>Ao confirmar, o sistema desconta automaticamente os itens do estoque.</p></div></div>
- <div class="grid2">
-  <div class="panel">
-   <form id="saleForm">
-    <div class="field"><label for="saleProduct">Produto *</label><select id="saleProduct" required><option value="">Selecione um produto</option></select></div>
-    <div class="formgrid">
-     <div class="field"><label for="saleQty">Quantidade *</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
-     <div class="field"><label for="saleCustomer">Nome do cliente</label><input id="saleCustomer" placeholder="Ex.: Maria"></div>
-    </div>
-    <div class="notice" id="saleInfo">Selecione um produto para ver preço e estoque.</div>
-    <button class="btn" type="submit">Confirmar venda e baixar estoque</button>
-   </form>
-  </div>
-  <div class="panel"><h2>Resumo das vendas</h2><div class="stat" style="box-shadow:none;padding:8px 0;border:0"><small>Total vendido neste aparelho</small><strong id="salesTotal">R$ 0,00</strong><em id="salesCount">0 venda(s) registrada(s)</em></div><div class="notice">As vendas e o estoque ficam salvos neste navegador, no mesmo aparelho. Ainda não há sincronização com outros dispositivos.</div></div>
+ <div class="heading"><div><div class="eyebrow">Movimentação do caixa</div><h1>Registrar vendas</h1><p>Registre cada venda e atualize o estoque automaticamente.</p></div></div>
+ <div class="stats">
+  <div class="stat"><small>Vendas registradas</small><strong id="salesCount">0</strong><em>Histórico neste aparelho</em></div>
+  <div class="stat"><small>Total vendido</small><strong id="salesTotal">R$ 0,00</strong><em>Soma das vendas registradas</em></div>
  </div>
- <div class="panel" style="margin-top:16px"><h2>Histórico de vendas</h2><div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th>Qtd.</th><th>Total</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+ <div class="panel">
+  <h2>Nova venda</h2>
+  <form id="saleForm">
+   <div class="formgrid">
+    <div class="field"><label for="saleProduct">Produto *</label><select id="saleProduct" required><option value="">Selecione um produto</option></select></div>
+    <div class="field"><label for="saleQty">Quantidade *</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
+    <div class="field"><label for="saleCustomer">Nome do cliente (opcional)</label><input id="saleCustomer" placeholder="Ex.: Maria"></div>
+    <div class="field"><label for="saleDate">Data</label><input id="saleDate" type="date" required></div>
+   </div>
+   <div class="notice" id="saleAvailability">Selecione um produto para ver o estoque disponível.</div>
+   <button class="btn" type="submit">Registrar venda</button>
+  </form>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0">Histórico de vendas</h2></div><div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th>Qtd.</th><th>Total</th></tr></thead><tbody id="saleRows"></tbody></table></div></div>
+ <div class="notice">Produtos e vendas são sincronizados com o Supabase quando a conexão está ativa. Mantenha sua conta e suas permissões protegidas.</div>
 </section>
 <section class="page" id="marketing">
  <div class="heading"><div><div class="eyebrow">Divulgação para vender mais</div><h1>Marketing IA</h1><p>Prepare textos prontos para suas redes sociais e WhatsApp.</p></div></div>
@@ -185,6 +190,15 @@ body{background:var(--bg);color:var(--ink)}
 </section>
 <section class="page" id="vitrine">
  <div class="heading"><div><div class="eyebrow">Mostre o que sua loja vende</div><h1>Vitrine digital</h1><p>Uma lista simples dos seus produtos para compartilhar.</p></div><button class="btn secondary" onclick="shareStore()">Compartilhar vitrine</button></div>
+ <div class="panel" style="margin-bottom:16px">
+  <h2>WhatsApp da sua loja</h2>
+  <p class="muted small">Informe o número que receberá os pedidos. Use 55 + DDD + telefone, somente números.</p>
+  <div class="formgrid">
+   <div class="field"><label for="storeWhatsApp">Número do WhatsApp da loja</label><input id="storeWhatsApp" type="tel" inputmode="numeric" placeholder="Ex.: 5591999999999"></div>
+   <div class="field" style="justify-content:end"><button class="btn" type="button" onclick="saveStoreWhatsApp()">Salvar WhatsApp da loja</button></div>
+  </div>
+  <div class="notice">O botão de compra abre uma conversa no WhatsApp com o pedido preenchido. O cliente ainda precisa tocar em enviar.</div>
+ </div>
  <div id="storefront" class="tools"></div>
 </section>
 <section class="page" id="atendimento">
@@ -206,57 +220,145 @@ body{background:var(--bg);color:var(--ink)}
    <div class="notice">As mensagens prontas apenas preenchem o campo acima. Você pode editar o texto antes de abrir o WhatsApp. O envio é feito por você dentro do WhatsApp.</div>
   </div>
  </section>
- <div class="footer">VendeMais IA • Protótipo inicial gratuito • Seus dados ficam neste dispositivo</div>
+ <div class="footer">VendeMais IA • Protótipo inicial gratuito • Sincronização em nuvem em teste</div>
 </div>
 </main>
 </div>
 <script>
 const KEY='vendemaisia_products_v1';
+// Conexão Supabase do VendeMais IA
+const SUPABASE_URL='https://peaczcrbmsxaoeddopwx.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_aC9_dzfrqdZOYdCs14506Q_rr8DdvZG';
+const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let cloudReady=false;
+let cloudBusy=false;
 let products=JSON.parse(localStorage.getItem(KEY)||'[]');
-let currentOutput='';
 const SALES_KEY='vendemaisia_sales_v1';
 let sales=JSON.parse(localStorage.getItem(SALES_KEY)||'[]');
+let salesCloudReady=false;
+let salesBusy=false;
+const STORE_PHONE_KEY='vendemaisia_store_whatsapp_v1';
+let currentOutput='';
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render();}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const names={inicio:'Visão geral',produtos:'Produtos',vendas:'Vendas',marketing:'Marketing IA',vitrine:'Vitrine digital',atendimento:'Atendimento'};document.getElementById('topTitle').textContent=names[id];}
+function saveSales(){localStorage.setItem(SALES_KEY,JSON.stringify(sales));renderSales();}
+function cloudStatus(message, bad=false){
+ let el=document.getElementById('cloudStatus');
+ if(!el){el=document.createElement('div');el.id='cloudStatus';el.className='notice';document.querySelector('.topbar').after(el);}
+ el.textContent=message;el.style.background=bad?'#fff4f2':'#f1f6ff';el.style.borderColor=bad?'#ffd6cf':'#dfebff';el.style.color=bad?'#a33b2b':'#536783';
+}
+function toCloud(p){return {nome:p.name,preco:p.price,estoque:p.stock,categoria:p.category||'',descricao:p.desc||''};}
+function fromCloud(row){return {id:String(row.id),name:row.nome||'',price:Number(row.preco||0),stock:Number(row.estoque||0),category:row.categoria||'',desc:row.descricao||''};}
+async function loadCloudProducts(){
+ if(!supabaseClient){cloudStatus('Não foi possível iniciar a biblioteca de conexão. Verifique sua internet e recarregue.',true);return;}
+ cloudBusy=true;cloudStatus('Conectando ao banco de dados...');
+ try{
+  const {data,error}=await supabaseClient.from('produtos').select('id,nome,preco,estoque,categoria,descricao').order('created_at',{ascending:true});
+  if(error)throw error;
+  products=(data||[]).map(fromCloud);cloudReady=true;save();
+  cloudStatus('Conectado ao Supabase. Seus produtos estão sendo carregados da nuvem.');
+ }catch(err){
+  cloudReady=false;cloudStatus('Não foi possível carregar do Supabase: '+(err.message||'verifique as permissões da tabela produtos')+'. Seus dados locais foram mantidos.',true);
+ }
+ cloudBusy=false;
+}
+async function saveProductToCloud(item, existingId){
+ if(!cloudReady)throw new Error('O banco ainda não está conectado. Confira a mensagem no topo do aplicativo.');
+ if(existingId){
+  const {data,error}=await supabaseClient.from('produtos').update(toCloud(item)).eq('id',existingId).select('id').single();
+  if(error)throw error;return String(data.id);
+ }else{
+  const {data,error}=await supabaseClient.from('produtos').insert(toCloud(item)).select('id').single();
+  if(error)throw error;return String(data.id);
+ }
+}
+async function deleteProductFromCloud(id){
+ if(!cloudReady)throw new Error('O banco ainda não está conectado.');
+ const {error}=await supabaseClient.from('produtos').delete().eq('id',id);
+ if(error)throw error;
+}
+function saleToCloud(s){return {produto_id: /^\d+$/.test(String(s.productId||''))?Number(s.productId):null,produto_nome:s.productName,quantidade:Number(s.quantity),preco_unitario:Number(s.unitPrice),total:Number(s.total),cliente:s.customer||null,data_venda:s.date};}
+function saleFromCloud(r){return {id:String(r.id),productId:r.produto_id==null?'':String(r.produto_id),productName:r.produto_nome||'Produto',customer:r.cliente||'',quantity:Number(r.quantidade||0),unitPrice:Number(r.preco_unitario||0),total:Number(r.total||0),date:r.data_venda||''};}
+async function loadCloudSales(){
+ if(!supabaseClient||!cloudReady)return;
+ try{
+  const {data,error}=await supabaseClient.from('vendas').select('id,produto_id,produto_nome,quantidade,preco_unitario,total,cliente,data_venda').order('data_venda',{ascending:false}).order('id',{ascending:false});
+  if(error)throw error;
+  if((data||[]).length===0 && sales.length){
+   cloudStatus('Enviando seu histórico de vendas deste aparelho para a nuvem...');
+   const rows=sales.slice().reverse().map(saleToCloud);
+   const {error:insertError}=await supabaseClient.from('vendas').insert(rows);
+   if(insertError)throw insertError;
+   const {data:again,error:againError}=await supabaseClient.from('vendas').select('id,produto_id,produto_nome,quantidade,preco_unitario,total,cliente,data_venda').order('data_venda',{ascending:false}).order('id',{ascending:false});
+   if(againError)throw againError;
+   sales=(again||[]).map(saleFromCloud);
+  }else{
+   sales=(data||[]).map(saleFromCloud);
+  }
+  salesCloudReady=true;localStorage.setItem(SALES_KEY,JSON.stringify(sales));renderSales();
+  cloudStatus('Conectado ao Supabase. Produtos e histórico de vendas sincronizados.');
+ }catch(err){salesCloudReady=false;cloudStatus('Produtos conectados, mas não foi possível sincronizar as vendas: '+(err.message||'verifique a tabela vendas e suas permissões')+'.',true);}
+}
+async function insertSaleCloud(s){
+ if(!salesCloudReady)throw new Error('O histórico de vendas ainda não está conectado ao Supabase. Aguarde a sincronização.');
+ const {data,error}=await supabaseClient.from('vendas').insert(saleToCloud(s)).select('id').single();
+ if(error)throw error;return String(data.id);
+}
+async function updateProductStockCloud(p){
+ const {error}=await supabaseClient.from('produtos').update(toCloud(p)).eq('id',p.id);
+ if(error)throw error;
+}
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const names={inicio:'Visão geral',produtos:'Produtos',marketing:'Marketing IA',vitrine:'Vitrine digital',atendimento:'Atendimento',vendas:'Vendas'};document.getElementById('topTitle').textContent=names[id];}
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
 function resetProduct(){document.getElementById('productForm').reset();document.getElementById('editId').value='';document.getElementById('pstock').value=0;document.getElementById('saveProduct').textContent='Salvar produto';}
-document.getElementById('productForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('editId').value;const item={id:id||String(Date.now()),name:document.getElementById('pname').value.trim(),category:document.getElementById('pcat').value.trim(),price:Number(document.getElementById('pprice').value),stock:Number(document.getElementById('pstock').value||0),desc:document.getElementById('pdesc').value.trim()};if(id)products=products.map(p=>p.id===id?item:p);else products.push(item);save();resetProduct();});
+document.getElementById('productForm').addEventListener('submit',async e=>{e.preventDefault();if(cloudBusy)return;const id=document.getElementById('editId').value;const item={id:id||'',name:document.getElementById('pname').value.trim(),category:document.getElementById('pcat').value.trim(),price:Number(document.getElementById('pprice').value),stock:Number(document.getElementById('pstock').value||0),desc:document.getElementById('pdesc').value.trim()};const btn=document.getElementById('saveProduct');btn.disabled=true;btn.textContent='Salvando...';try{item.id=await saveProductToCloud(item,id);if(id)products=products.map(p=>p.id===id?item:p);else products.push(item);save();resetProduct();cloudStatus('Produto salvo no Supabase com sucesso!');}catch(err){cloudStatus('Falha ao salvar na nuvem: '+(err.message||'erro desconhecido')+'. O produto não foi marcado como salvo.',true);alert('Não foi possível salvar no banco: '+(err.message||'verifique as permissões no Supabase.'));}finally{btn.disabled=false;btn.textContent=id?'Atualizar produto':'Salvar produto';}});
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;document.getElementById('editId').value=p.id;document.getElementById('pname').value=p.name;document.getElementById('pcat').value=p.category;document.getElementById('pprice').value=p.price;document.getElementById('pstock').value=p.stock;document.getElementById('pdesc').value=p.desc;document.getElementById('saveProduct').textContent='Atualizar produto';showPage('produtos');window.scrollTo({top:0,behavior:'smooth'});}
-function deleteProduct(id){if(confirm('Excluir este produto?')){products=products.filter(p=>p.id!==id);save();}}
+async function deleteProduct(id){if(confirm('Excluir este produto?')){try{await deleteProductFromCloud(id);products=products.filter(p=>p.id!==id);save();cloudStatus('Produto excluído do Supabase.');}catch(err){alert('Não foi possível excluir no banco: '+(err.message||'erro desconhecido'));cloudStatus('Falha ao excluir no Supabase.',true);}}}
 function render(){document.getElementById('statProducts').textContent=products.length;document.getElementById('statStock').textContent=products.reduce((s,p)=>s+p.stock,0);document.getElementById('statValue').textContent=money(products.reduce((s,p)=>s+p.price*p.stock,0));const low=products.filter(p=>p.stock<=5);document.getElementById('statLow').textContent=low.length;document.getElementById('lowStock').innerHTML=low.length?low.map(p=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><span class="pill">${p.stock} un.</span></div>`).join(''):'<div class="empty">Nenhum produto com estoque baixo.</div>';
 const q=(document.getElementById('searchProducts')?.value||'').toLowerCase();const list=products.filter(p=>(p.name+' '+p.category).toLowerCase().includes(q));document.getElementById('productRows').innerHTML=list.length?list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.desc)}</span></td><td>${esc(p.category||'—')}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><div class="row-actions"><button class="linkbtn" onclick="editProduct('${p.id}')">Editar</button><button class="linkbtn" onclick="deleteProduct('${p.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhum produto encontrado. Cadastre o primeiro acima.</td></tr>';
-refreshSaleProducts();renderSales();document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
-
+refreshSaleProducts();const phoneField=document.getElementById('storeWhatsApp');if(phoneField && document.activeElement!==phoneField)phoneField.value=localStorage.getItem(STORE_PHONE_KEY)||'';document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><div class="row-actions"><button class="btn" ${p.stock<=0?'disabled':''} onclick="buyProduct('${p.id}')">Comprar pelo WhatsApp</button><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></div></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
+function saveStoreWhatsApp(){const field=document.getElementById('storeWhatsApp');const phone=(field.value||'').replace(/\D/g,'');if(phone.length!==12&&phone.length!==13){alert('Digite o número com código do país 55, DDD e telefone. Ex.: 5591999999999');return;}if(!phone.startsWith('55')){alert('Inclua o código do Brasil 55 antes do DDD.');return;}localStorage.setItem(STORE_PHONE_KEY,phone);field.value=phone;alert('WhatsApp da loja salvo!');}
+function buyProduct(id){const p=products.find(x=>x.id===id);if(!p)return;if(p.stock<=0){alert('Este produto está sem estoque no momento.');return;}const phone=(localStorage.getItem(STORE_PHONE_KEY)||'').replace(/\D/g,'');if(!phone){alert('Primeiro informe e salve o WhatsApp da sua loja no início da Vitrine digital.');document.getElementById('storeWhatsApp')?.focus();return;}const message=`Olá! Tenho interesse em comprar:\nProduto: ${p.name}\nPreço: ${money(p.price)}\nQuantidade: 1\nPode confirmar a disponibilidade?`;window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank');}
 function refreshSaleProducts(){
- const select=document.getElementById('saleProduct');if(!select)return;
- const selected=select.value;
+ const select=document.getElementById('saleProduct'); if(!select)return;
+ const current=select.value;
  select.innerHTML='<option value="">Selecione um produto</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${money(p.price)} (estoque: ${p.stock})</option>`).join('');
- if(products.some(p=>p.id===selected))select.value=selected;
- updateSaleInfo();
+ if(products.some(p=>p.id===current))select.value=current;
+ updateSaleAvailability();
 }
-function updateSaleInfo(){
- const p=products.find(x=>x.id===document.getElementById('saleProduct')?.value);
- const info=document.getElementById('saleInfo');if(!info)return;
- info.textContent=p?`Preço: ${money(p.price)} • Disponível: ${p.stock} unidade(s) • Total: ${money(p.price*Math.max(1,Number(document.getElementById('saleQty').value)||1))}`:'Selecione um produto para ver preço e estoque.';
+function updateSaleAvailability(){
+ const id=document.getElementById('saleProduct')?.value;
+ const p=products.find(x=>x.id===id); const qty=Number(document.getElementById('saleQty')?.value||1);
+ const box=document.getElementById('saleAvailability'); if(!box)return;
+ box.textContent=p?`Preço: ${money(p.price)} • Estoque disponível: ${p.stock} • Total: ${money(p.price*qty)}`:'Selecione um produto para ver o estoque disponível.';
 }
-document.getElementById('saleProduct').addEventListener('change',updateSaleInfo);
-document.getElementById('saleQty').addEventListener('input',updateSaleInfo);
-document.getElementById('saleForm').addEventListener('submit',e=>{
- e.preventDefault();const id=document.getElementById('saleProduct').value;const qty=Number(document.getElementById('saleQty').value);const p=products.find(x=>x.id===id);
+document.getElementById('saleProduct').addEventListener('change',updateSaleAvailability);
+document.getElementById('saleQty').addEventListener('input',updateSaleAvailability);
+document.getElementById('saleDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('saleForm').addEventListener('submit',async e=>{
+ e.preventDefault(); if(salesBusy)return;
+ const id=document.getElementById('saleProduct').value; const p=products.find(x=>x.id===id); const qty=Number(document.getElementById('saleQty').value);
  if(!p){alert('Selecione um produto.');return;}
  if(!Number.isInteger(qty)||qty<1){alert('Informe uma quantidade válida.');return;}
  if(qty>p.stock){alert(`Estoque insuficiente. Disponível: ${p.stock} unidade(s).`);return;}
- const sale={id:String(Date.now()),productId:p.id,productName:p.name,customer:document.getElementById('saleCustomer').value.trim(),quantity:qty,unitPrice:Number(p.price),total:Number(p.price)*qty,date:new Date().toISOString()};
- p.stock-=qty;sales.unshift(sale);localStorage.setItem(SALES_KEY,JSON.stringify(sales));save();document.getElementById('saleQty').value=1;document.getElementById('saleCustomer').value='';showPage('vendas');alert('Venda registrada! O estoque foi atualizado.');
+ if(!cloudReady||!salesCloudReady){alert('Aguarde a conexão com o Supabase antes de registrar a venda.');return;}
+ const sale={id:'',productId:p.id,productName:p.name,customer:document.getElementById('saleCustomer').value.trim(),quantity:qty,unitPrice:Number(p.price),total:Number(p.price)*qty,date:document.getElementById('saleDate').value};
+ const oldStock=p.stock; const btn=document.querySelector('#saleForm button[type="submit"]'); salesBusy=true;if(btn){btn.disabled=true;btn.textContent='Salvando venda...';}
+ try{
+  sale.id=await insertSaleCloud(sale);
+  p.stock-=qty;
+  try{await updateProductStockCloud(p);}catch(stockErr){await supabaseClient.from('vendas').delete().eq('id',sale.id);p.stock=oldStock;throw stockErr;}
+  sales.unshift(sale);localStorage.setItem(KEY,JSON.stringify(products));localStorage.setItem(SALES_KEY,JSON.stringify(sales));
+  document.getElementById('saleQty').value=1;document.getElementById('saleCustomer').value='';render();renderSales();refreshSaleProducts();cloudStatus('Venda e estoque salvos no Supabase com sucesso!');alert('Venda registrada na nuvem e estoque atualizado!');
+ }catch(err){p.stock=oldStock;cloudStatus('Não foi possível registrar a venda no Supabase: '+(err.message||'erro desconhecido')+'.',true);alert('Falha ao salvar a venda: '+(err.message||'verifique a conexão e as permissões.'));}
+ finally{salesBusy=false;if(btn){btn.disabled=false;btn.textContent='Registrar venda';}}
 });
 function renderSales(){
- const total=sales.reduce((sum,x)=>sum+Number(x.total||0),0);
- const totalEl=document.getElementById('salesTotal');if(!totalEl)return;
- totalEl.textContent=money(total);document.getElementById('salesCount').textContent=`${sales.length} venda(s) registrada(s)`;
- document.getElementById('salesRows').innerHTML=sales.length?sales.map(x=>`<tr><td>${new Date(x.date).toLocaleString('pt-BR')}</td><td><b>${esc(x.productName)}</b></td><td>${esc(x.customer||'—')}</td><td>${x.quantity}</td><td>${money(x.total)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhuma venda registrada ainda.</td></tr>';
+ const count=document.getElementById('salesCount'); if(!count)return;
+ count.textContent=sales.length; document.getElementById('salesTotal').textContent=money(sales.reduce((sum,x)=>sum+Number(x.total||0),0));
+ document.getElementById('saleRows').innerHTML=sales.length?sales.map(x=>`<tr><td>${esc(x.date||'—')}</td><td><b>${esc(x.productName||'Produto')}</b></td><td>${esc(x.customer||'—')}</td><td>${Number(x.quantity)||0}</td><td>${money(x.total)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhuma venda registrada ainda.</td></tr>';
 }
-
 function useQuickReply(message){
  const name=document.getElementById('atNome').value.trim();
  document.getElementById('atMensagem').value=name?message.replace('Olá!',`Olá, ${name}!`):message;
@@ -284,6 +386,11 @@ function productText(p){return `${p.name} — ${money(p.price)}${p.desc?'\n'+p.d
 function shareProduct(id){const p=products.find(x=>x.id===id);if(p)shareText(productText(p));}
 function shareStore(){if(!products.length){alert('Cadastre produtos antes de compartilhar.');return;}shareText('Confira alguns produtos da nossa loja:\n\n'+products.map(productText).join('\n\n'));}
 render();
+renderSales();
+const savedStorePhone=document.getElementById('storeWhatsApp');if(savedStorePhone)savedStorePhone.value=localStorage.getItem(STORE_PHONE_KEY)||'';
+</script>
+<script>
+window.addEventListener('load',async()=>{await loadCloudProducts();if(cloudReady)await loadCloudSales();});
 </script>
 </body>
 </html>
