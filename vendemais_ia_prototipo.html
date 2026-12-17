@@ -39,6 +39,64 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:
   img, video, iframe { max-width: 100%; }
 }
 
+
+/* Identidade visual VendeMais IA — azul e branco */
+:root{
+  --blue:#155eef;
+  --blue2:#edf4ff;
+  --ink:#14213d;
+  --muted:#66758f;
+  --line:#e6ecf5;
+  --bg:#f6f8fc;
+  --white:#ffffff;
+  --green:#12805c;
+  --shadow:0 8px 26px rgba(18,52,110,.07);
+}
+body{background:var(--bg);color:var(--ink)}
+.sidebar{background:#fff;border-right:1px solid var(--line)}
+.logo{background:linear-gradient(145deg,#155eef,#63a4ff);box-shadow:0 6px 16px rgba(21,94,239,.22)}
+.brand b{color:#14213d}
+.nav button{transition:background .18s ease,color .18s ease}
+.nav button.active{background:#eaf2ff;color:#155eef}
+.topbar{box-shadow:0 2px 10px rgba(20,45,90,.025)}
+.content{padding-top:32px}
+.heading h1{color:#14213d}
+.stat,.panel,.tool-card{border-color:#e8edf5;box-shadow:0 8px 24px rgba(18,52,110,.055);transition:transform .18s ease,box-shadow .18s ease}
+.stat:hover,.tool-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(18,52,110,.09)}
+.stat strong{color:#155eef}
+.btn{background:linear-gradient(135deg,#155eef,#2878f5);border-radius:11px;box-shadow:0 6px 15px rgba(21,94,239,.18)}
+.btn.secondary{background:#edf4ff;color:#155eef;border:1px solid #dce9ff}
+.btn.ghost{background:#fff}
+.quick button{border-color:#e7edf6;transition:border-color .18s ease,background .18s ease}
+.quick button:hover{border-color:#a9caff;background:#f5f9ff}
+.field input,.field textarea,.field select,.toolbar input{border-color:#dfe7f2;border-radius:11px}
+.field input:focus,.field textarea:focus,.field select:focus,.toolbar input:focus{border-color:#7eacff;box-shadow:0 0 0 3px #eaf2ff}
+.quick-replies button{border-color:#dce9ff;background:#edf4ff;color:#155eef}
+.pill{background:#edf4ff;color:#155eef}
+.notice{background:#f1f6ff;border-color:#dfebff}
+@media(max-width:850px){
+ .sidebar{padding:13px 14px 10px}
+ .nav{scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ .nav button{border-radius:10px}
+ .content{padding:20px 16px 42px}
+}
+@media(max-width:520px){
+ .content{padding:18px 13px 34px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stat{padding:14px 12px;border-radius:14px}
+ .stat strong{font-size:21px;overflow-wrap:anywhere}
+ .stat small{font-size:11px}
+ .grid2,.tools,.formgrid{grid-template-columns:minmax(0,1fr)}
+ .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick button{padding:12px 10px;font-size:13px}
+ .panel,.tool-card{padding:16px;border-radius:14px}
+ .heading h1{font-size:23px;line-height:1.2}
+ .heading p{font-size:13px}
+ .topbar{padding:0 13px}
+ .table{min-width:520px}
+}
+
 </style>
 </head>
 <body>
@@ -48,6 +106,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:
   <nav class="nav" id="nav">
     <button class="active" data-page="inicio">⌂ &nbsp; Visão geral</button>
     <button data-page="produtos">▦ &nbsp; Produtos</button>
+    <button data-page="vendas">💰 &nbsp; Vendas</button>
     <button data-page="marketing">✦ &nbsp; Marketing IA</button>
     <button data-page="vitrine">▣ &nbsp; Vitrine digital</button>
      <button data-page="atendimento">☎ &nbsp; Atendimento</button>
@@ -91,6 +150,28 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:
   </form>
  </div>
  <div class="panel" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0">Catálogo</h2><input id="searchProducts" placeholder="Buscar produto..." aria-label="Buscar produto"></div><div class="tablewrap"><table class="table"><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+</section>
+<section class="page" id="vendas">
+ <div class="heading"><div><div class="eyebrow">Movimentação do caixa</div><h1>Registrar vendas</h1><p>Registre cada venda e atualize o estoque automaticamente.</p></div></div>
+ <div class="stats">
+  <div class="stat"><small>Vendas registradas</small><strong id="salesCount">0</strong><em>Histórico neste aparelho</em></div>
+  <div class="stat"><small>Total vendido</small><strong id="salesTotal">R$ 0,00</strong><em>Soma das vendas registradas</em></div>
+ </div>
+ <div class="panel">
+  <h2>Nova venda</h2>
+  <form id="saleForm">
+   <div class="formgrid">
+    <div class="field"><label for="saleProduct">Produto *</label><select id="saleProduct" required><option value="">Selecione um produto</option></select></div>
+    <div class="field"><label for="saleQty">Quantidade *</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
+    <div class="field"><label for="saleCustomer">Nome do cliente (opcional)</label><input id="saleCustomer" placeholder="Ex.: Maria"></div>
+    <div class="field"><label for="saleDate">Data</label><input id="saleDate" type="date" required></div>
+   </div>
+   <div class="notice" id="saleAvailability">Selecione um produto para ver o estoque disponível.</div>
+   <button class="btn" type="submit">Registrar venda</button>
+  </form>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0">Histórico de vendas</h2></div><div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th>Qtd.</th><th>Total</th></tr></thead><tbody id="saleRows"></tbody></table></div></div>
+ <div class="notice">As vendas e o estoque ficam salvos somente neste navegador. Não apague os dados do Safari nem troque de aparelho sem fazer backup.</div>
 </section>
 <section class="page" id="marketing">
  <div class="heading"><div><div class="eyebrow">Divulgação para vender mais</div><h1>Marketing IA</h1><p>Prepare textos prontos para suas redes sociais e WhatsApp.</p></div></div>
@@ -136,10 +217,14 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:
 <script>
 const KEY='vendemaisia_products_v1';
 let products=JSON.parse(localStorage.getItem(KEY)||'[]');
+const SALES_KEY='vendemaisia_sales_v1';
+let sales=JSON.parse(localStorage.getItem(SALES_KEY)||'[]');
 let currentOutput='';
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render();}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const names={inicio:'Visão geral',produtos:'Produtos',marketing:'Marketing IA',vitrine:'Vitrine digital',atendimento:'Atendimento'};document.getElementById('topTitle').textContent=names[id];}
+function saveSales(){localStorage.setItem(SALES_KEY,JSON.stringify(sales));renderSales();}
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const names={inicio:'Visão geral',produtos:'Produtos',marketing:'Marketing IA',vitrine:'Vitrine digital',atendimento:'Atendimento',vendas:'Vendas'};document.getElementById('topTitle').textContent=names[id];}
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
 function resetProduct(){document.getElementById('productForm').reset();document.getElementById('editId').value='';document.getElementById('pstock').value=0;document.getElementById('saveProduct').textContent='Salvar produto';}
 document.getElementById('productForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('editId').value;const item={id:id||String(Date.now()),name:document.getElementById('pname').value.trim(),category:document.getElementById('pcat').value.trim(),price:Number(document.getElementById('pprice').value),stock:Number(document.getElementById('pstock').value||0),desc:document.getElementById('pdesc').value.trim()};if(id)products=products.map(p=>p.id===id?item:p);else products.push(item);save();resetProduct();});
@@ -147,7 +232,37 @@ function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;docume
 function deleteProduct(id){if(confirm('Excluir este produto?')){products=products.filter(p=>p.id!==id);save();}}
 function render(){document.getElementById('statProducts').textContent=products.length;document.getElementById('statStock').textContent=products.reduce((s,p)=>s+p.stock,0);document.getElementById('statValue').textContent=money(products.reduce((s,p)=>s+p.price*p.stock,0));const low=products.filter(p=>p.stock<=5);document.getElementById('statLow').textContent=low.length;document.getElementById('lowStock').innerHTML=low.length?low.map(p=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><span class="pill">${p.stock} un.</span></div>`).join(''):'<div class="empty">Nenhum produto com estoque baixo.</div>';
 const q=(document.getElementById('searchProducts')?.value||'').toLowerCase();const list=products.filter(p=>(p.name+' '+p.category).toLowerCase().includes(q));document.getElementById('productRows').innerHTML=list.length?list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.desc)}</span></td><td>${esc(p.category||'—')}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><div class="row-actions"><button class="linkbtn" onclick="editProduct('${p.id}')">Editar</button><button class="linkbtn" onclick="deleteProduct('${p.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhum produto encontrado. Cadastre o primeiro acima.</td></tr>';
-document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
+refreshSaleProducts();document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
+function refreshSaleProducts(){
+ const select=document.getElementById('saleProduct'); if(!select)return;
+ const current=select.value;
+ select.innerHTML='<option value="">Selecione um produto</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${money(p.price)} (estoque: ${p.stock})</option>`).join('');
+ if(products.some(p=>p.id===current))select.value=current;
+ updateSaleAvailability();
+}
+function updateSaleAvailability(){
+ const id=document.getElementById('saleProduct')?.value;
+ const p=products.find(x=>x.id===id); const qty=Number(document.getElementById('saleQty')?.value||1);
+ const box=document.getElementById('saleAvailability'); if(!box)return;
+ box.textContent=p?`Preço: ${money(p.price)} • Estoque disponível: ${p.stock} • Total: ${money(p.price*qty)}`:'Selecione um produto para ver o estoque disponível.';
+}
+document.getElementById('saleProduct').addEventListener('change',updateSaleAvailability);
+document.getElementById('saleQty').addEventListener('input',updateSaleAvailability);
+document.getElementById('saleDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('saleForm').addEventListener('submit',e=>{
+ e.preventDefault(); const id=document.getElementById('saleProduct').value; const p=products.find(x=>x.id===id); const qty=Number(document.getElementById('saleQty').value);
+ if(!p){alert('Selecione um produto.');return;}
+ if(!Number.isInteger(qty)||qty<1){alert('Informe uma quantidade válida.');return;}
+ if(qty>p.stock){alert(`Estoque insuficiente. Disponível: ${p.stock} unidade(s).`);return;}
+ const sale={id:String(Date.now()),productId:p.id,productName:p.name,customer:document.getElementById('saleCustomer').value.trim(),quantity:qty,unitPrice:Number(p.price),total:Number(p.price)*qty,date:document.getElementById('saleDate').value};
+ p.stock-=qty; sales.unshift(sale); localStorage.setItem(KEY,JSON.stringify(products)); localStorage.setItem(SALES_KEY,JSON.stringify(sales));
+ document.getElementById('saleQty').value=1; document.getElementById('saleCustomer').value=''; render(); renderSales(); refreshSaleProducts(); alert('Venda registrada e estoque atualizado!');
+});
+function renderSales(){
+ const count=document.getElementById('salesCount'); if(!count)return;
+ count.textContent=sales.length; document.getElementById('salesTotal').textContent=money(sales.reduce((sum,x)=>sum+Number(x.total||0),0));
+ document.getElementById('saleRows').innerHTML=sales.length?sales.map(x=>`<tr><td>${esc(x.date||'—')}</td><td><b>${esc(x.productName||'Produto')}</b></td><td>${esc(x.customer||'—')}</td><td>${Number(x.quantity)||0}</td><td>${money(x.total)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhuma venda registrada ainda.</td></tr>';
+}
 function useQuickReply(message){
  const name=document.getElementById('atNome').value.trim();
  document.getElementById('atMensagem').value=name?message.replace('Olá!',`Olá, ${name}!`):message;
@@ -175,6 +290,7 @@ function productText(p){return `${p.name} — ${money(p.price)}${p.desc?'\n'+p.d
 function shareProduct(id){const p=products.find(x=>x.id===id);if(p)shareText(productText(p));}
 function shareStore(){if(!products.length){alert('Cadastre produtos antes de compartilhar.');return;}shareText('Confira alguns produtos da nossa loja:\n\n'+products.map(productText).join('\n\n'));}
 render();
+renderSales();
 </script>
 </body>
 </html>
