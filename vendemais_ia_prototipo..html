@@ -106,6 +106,7 @@ body{background:var(--bg);color:var(--ink)}
   <nav class="nav" id="nav">
     <button class="active" data-page="inicio">⌂ &nbsp; Visão geral</button>
     <button data-page="produtos">▦ &nbsp; Produtos</button>
+    <button data-page="vendas">＄ &nbsp; Vendas</button>
     <button data-page="marketing">✦ &nbsp; Marketing IA</button>
     <button data-page="vitrine">▣ &nbsp; Vitrine digital</button>
      <button data-page="atendimento">☎ &nbsp; Atendimento</button>
@@ -149,6 +150,24 @@ body{background:var(--bg);color:var(--ink)}
   </form>
  </div>
  <div class="panel" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0">Catálogo</h2><input id="searchProducts" placeholder="Buscar produto..." aria-label="Buscar produto"></div><div class="tablewrap"><table class="table"><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+</section>
+<section class="page" id="vendas">
+ <div class="heading"><div><div class="eyebrow">Controle de vendas</div><h1>Registrar venda</h1><p>Ao confirmar, o sistema desconta automaticamente os itens do estoque.</p></div></div>
+ <div class="grid2">
+  <div class="panel">
+   <form id="saleForm">
+    <div class="field"><label for="saleProduct">Produto *</label><select id="saleProduct" required><option value="">Selecione um produto</option></select></div>
+    <div class="formgrid">
+     <div class="field"><label for="saleQty">Quantidade *</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
+     <div class="field"><label for="saleCustomer">Nome do cliente</label><input id="saleCustomer" placeholder="Ex.: Maria"></div>
+    </div>
+    <div class="notice" id="saleInfo">Selecione um produto para ver preço e estoque.</div>
+    <button class="btn" type="submit">Confirmar venda e baixar estoque</button>
+   </form>
+  </div>
+  <div class="panel"><h2>Resumo das vendas</h2><div class="stat" style="box-shadow:none;padding:8px 0;border:0"><small>Total vendido neste aparelho</small><strong id="salesTotal">R$ 0,00</strong><em id="salesCount">0 venda(s) registrada(s)</em></div><div class="notice">As vendas e o estoque ficam salvos neste navegador, no mesmo aparelho. Ainda não há sincronização com outros dispositivos.</div></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><h2>Histórico de vendas</h2><div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th>Qtd.</th><th>Total</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
 </section>
 <section class="page" id="marketing">
  <div class="heading"><div><div class="eyebrow">Divulgação para vender mais</div><h1>Marketing IA</h1><p>Prepare textos prontos para suas redes sociais e WhatsApp.</p></div></div>
@@ -195,9 +214,11 @@ body{background:var(--bg);color:var(--ink)}
 const KEY='vendemaisia_products_v1';
 let products=JSON.parse(localStorage.getItem(KEY)||'[]');
 let currentOutput='';
+const SALES_KEY='vendemaisia_sales_v1';
+let sales=JSON.parse(localStorage.getItem(SALES_KEY)||'[]');
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render();}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const names={inicio:'Visão geral',produtos:'Produtos',marketing:'Marketing IA',vitrine:'Vitrine digital',atendimento:'Atendimento'};document.getElementById('topTitle').textContent=names[id];}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const names={inicio:'Visão geral',produtos:'Produtos',vendas:'Vendas',marketing:'Marketing IA',vitrine:'Vitrine digital',atendimento:'Atendimento'};document.getElementById('topTitle').textContent=names[id];}
 document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
 function resetProduct(){document.getElementById('productForm').reset();document.getElementById('editId').value='';document.getElementById('pstock').value=0;document.getElementById('saveProduct').textContent='Salvar produto';}
 document.getElementById('productForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('editId').value;const item={id:id||String(Date.now()),name:document.getElementById('pname').value.trim(),category:document.getElementById('pcat').value.trim(),price:Number(document.getElementById('pprice').value),stock:Number(document.getElementById('pstock').value||0),desc:document.getElementById('pdesc').value.trim()};if(id)products=products.map(p=>p.id===id?item:p);else products.push(item);save();resetProduct();});
@@ -205,7 +226,37 @@ function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;docume
 function deleteProduct(id){if(confirm('Excluir este produto?')){products=products.filter(p=>p.id!==id);save();}}
 function render(){document.getElementById('statProducts').textContent=products.length;document.getElementById('statStock').textContent=products.reduce((s,p)=>s+p.stock,0);document.getElementById('statValue').textContent=money(products.reduce((s,p)=>s+p.price*p.stock,0));const low=products.filter(p=>p.stock<=5);document.getElementById('statLow').textContent=low.length;document.getElementById('lowStock').innerHTML=low.length?low.map(p=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><span class="pill">${p.stock} un.</span></div>`).join(''):'<div class="empty">Nenhum produto com estoque baixo.</div>';
 const q=(document.getElementById('searchProducts')?.value||'').toLowerCase();const list=products.filter(p=>(p.name+' '+p.category).toLowerCase().includes(q));document.getElementById('productRows').innerHTML=list.length?list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.desc)}</span></td><td>${esc(p.category||'—')}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><div class="row-actions"><button class="linkbtn" onclick="editProduct('${p.id}')">Editar</button><button class="linkbtn" onclick="deleteProduct('${p.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhum produto encontrado. Cadastre o primeiro acima.</td></tr>';
-document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
+refreshSaleProducts();renderSales();document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
+
+function refreshSaleProducts(){
+ const select=document.getElementById('saleProduct');if(!select)return;
+ const selected=select.value;
+ select.innerHTML='<option value="">Selecione um produto</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${money(p.price)} (estoque: ${p.stock})</option>`).join('');
+ if(products.some(p=>p.id===selected))select.value=selected;
+ updateSaleInfo();
+}
+function updateSaleInfo(){
+ const p=products.find(x=>x.id===document.getElementById('saleProduct')?.value);
+ const info=document.getElementById('saleInfo');if(!info)return;
+ info.textContent=p?`Preço: ${money(p.price)} • Disponível: ${p.stock} unidade(s) • Total: ${money(p.price*Math.max(1,Number(document.getElementById('saleQty').value)||1))}`:'Selecione um produto para ver preço e estoque.';
+}
+document.getElementById('saleProduct').addEventListener('change',updateSaleInfo);
+document.getElementById('saleQty').addEventListener('input',updateSaleInfo);
+document.getElementById('saleForm').addEventListener('submit',e=>{
+ e.preventDefault();const id=document.getElementById('saleProduct').value;const qty=Number(document.getElementById('saleQty').value);const p=products.find(x=>x.id===id);
+ if(!p){alert('Selecione um produto.');return;}
+ if(!Number.isInteger(qty)||qty<1){alert('Informe uma quantidade válida.');return;}
+ if(qty>p.stock){alert(`Estoque insuficiente. Disponível: ${p.stock} unidade(s).`);return;}
+ const sale={id:String(Date.now()),productId:p.id,productName:p.name,customer:document.getElementById('saleCustomer').value.trim(),quantity:qty,unitPrice:Number(p.price),total:Number(p.price)*qty,date:new Date().toISOString()};
+ p.stock-=qty;sales.unshift(sale);localStorage.setItem(SALES_KEY,JSON.stringify(sales));save();document.getElementById('saleQty').value=1;document.getElementById('saleCustomer').value='';showPage('vendas');alert('Venda registrada! O estoque foi atualizado.');
+});
+function renderSales(){
+ const total=sales.reduce((sum,x)=>sum+Number(x.total||0),0);
+ const totalEl=document.getElementById('salesTotal');if(!totalEl)return;
+ totalEl.textContent=money(total);document.getElementById('salesCount').textContent=`${sales.length} venda(s) registrada(s)`;
+ document.getElementById('salesRows').innerHTML=sales.length?sales.map(x=>`<tr><td>${new Date(x.date).toLocaleString('pt-BR')}</td><td><b>${esc(x.productName)}</b></td><td>${esc(x.customer||'—')}</td><td>${x.quantity}</td><td>${money(x.total)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhuma venda registrada ainda.</td></tr>';
+}
+
 function useQuickReply(message){
  const name=document.getElementById('atNome').value.trim();
  document.getElementById('atMensagem').value=name?message.replace('Olá!',`Olá, ${name}!`):message;
