@@ -189,6 +189,15 @@ body{background:var(--bg);color:var(--ink)}
 </section>
 <section class="page" id="vitrine">
  <div class="heading"><div><div class="eyebrow">Mostre o que sua loja vende</div><h1>Vitrine digital</h1><p>Uma lista simples dos seus produtos para compartilhar.</p></div><button class="btn secondary" onclick="shareStore()">Compartilhar vitrine</button></div>
+ <div class="panel" style="margin-bottom:16px">
+  <h2>WhatsApp da sua loja</h2>
+  <p class="muted small">Informe o número que receberá os pedidos. Use 55 + DDD + telefone, somente números.</p>
+  <div class="formgrid">
+   <div class="field"><label for="storeWhatsApp">Número do WhatsApp da loja</label><input id="storeWhatsApp" type="tel" inputmode="numeric" placeholder="Ex.: 5591999999999"></div>
+   <div class="field" style="justify-content:end"><button class="btn" type="button" onclick="saveStoreWhatsApp()">Salvar WhatsApp da loja</button></div>
+  </div>
+  <div class="notice">O botão de compra abre uma conversa no WhatsApp com o pedido preenchido. O cliente ainda precisa tocar em enviar.</div>
+ </div>
  <div id="storefront" class="tools"></div>
 </section>
 <section class="page" id="atendimento">
@@ -219,6 +228,7 @@ const KEY='vendemaisia_products_v1';
 let products=JSON.parse(localStorage.getItem(KEY)||'[]');
 const SALES_KEY='vendemaisia_sales_v1';
 let sales=JSON.parse(localStorage.getItem(SALES_KEY)||'[]');
+const STORE_PHONE_KEY='vendemaisia_store_whatsapp_v1';
 let currentOutput='';
 const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render();}
@@ -232,7 +242,9 @@ function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;docume
 function deleteProduct(id){if(confirm('Excluir este produto?')){products=products.filter(p=>p.id!==id);save();}}
 function render(){document.getElementById('statProducts').textContent=products.length;document.getElementById('statStock').textContent=products.reduce((s,p)=>s+p.stock,0);document.getElementById('statValue').textContent=money(products.reduce((s,p)=>s+p.price*p.stock,0));const low=products.filter(p=>p.stock<=5);document.getElementById('statLow').textContent=low.length;document.getElementById('lowStock').innerHTML=low.length?low.map(p=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><span class="pill">${p.stock} un.</span></div>`).join(''):'<div class="empty">Nenhum produto com estoque baixo.</div>';
 const q=(document.getElementById('searchProducts')?.value||'').toLowerCase();const list=products.filter(p=>(p.name+' '+p.category).toLowerCase().includes(q));document.getElementById('productRows').innerHTML=list.length?list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.desc)}</span></td><td>${esc(p.category||'—')}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><div class="row-actions"><button class="linkbtn" onclick="editProduct('${p.id}')">Editar</button><button class="linkbtn" onclick="deleteProduct('${p.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhum produto encontrado. Cadastre o primeiro acima.</td></tr>';
-refreshSaleProducts();document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
+refreshSaleProducts();const phoneField=document.getElementById('storeWhatsApp');if(phoneField && document.activeElement!==phoneField)phoneField.value=localStorage.getItem(STORE_PHONE_KEY)||'';document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><div class="row-actions"><button class="btn" ${p.stock<=0?'disabled':''} onclick="buyProduct('${p.id}')">Comprar pelo WhatsApp</button><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></div></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
+function saveStoreWhatsApp(){const field=document.getElementById('storeWhatsApp');const phone=(field.value||'').replace(/\D/g,'');if(phone.length!==12&&phone.length!==13){alert('Digite o número com código do país 55, DDD e telefone. Ex.: 5591999999999');return;}if(!phone.startsWith('55')){alert('Inclua o código do Brasil 55 antes do DDD.');return;}localStorage.setItem(STORE_PHONE_KEY,phone);field.value=phone;alert('WhatsApp da loja salvo!');}
+function buyProduct(id){const p=products.find(x=>x.id===id);if(!p)return;if(p.stock<=0){alert('Este produto está sem estoque no momento.');return;}const phone=(localStorage.getItem(STORE_PHONE_KEY)||'').replace(/\D/g,'');if(!phone){alert('Primeiro informe e salve o WhatsApp da sua loja no início da Vitrine digital.');document.getElementById('storeWhatsApp')?.focus();return;}const message=`Olá! Tenho interesse em comprar:\nProduto: ${p.name}\nPreço: ${money(p.price)}\nQuantidade: 1\nPode confirmar a disponibilidade?`;window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank');}
 function refreshSaleProducts(){
  const select=document.getElementById('saleProduct'); if(!select)return;
  const current=select.value;
@@ -291,6 +303,7 @@ function shareProduct(id){const p=products.find(x=>x.id===id);if(p)shareText(pro
 function shareStore(){if(!products.length){alert('Cadastre produtos antes de compartilhar.');return;}shareText('Confira alguns produtos da nossa loja:\n\n'+products.map(productText).join('\n\n'));}
 render();
 renderSales();
+const savedStorePhone=document.getElementById('storeWhatsApp');if(savedStorePhone)savedStorePhone.value=localStorage.getItem(STORE_PHONE_KEY)||'';
 </script>
 </body>
 </html>
