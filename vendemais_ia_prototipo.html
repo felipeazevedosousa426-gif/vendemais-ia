@@ -253,23 +253,8 @@ async function loadCloudProducts(){
  try{
   const {data,error}=await supabaseClient.from('produtos').select('id,nome,preco,estoque,categoria,descricao').order('created_at',{ascending:true});
   if(error)throw error;
-  const cloudRows=data||[];
-  // Preserve and migrate products already stored on this device when the cloud table is empty.
-  if(cloudRows.length===0 && products.length>0){
-   cloudStatus('Enviando seus produtos já cadastrados para o Supabase...');
-   const localProducts=[...products];
-   const migrated=[];
-   for(const item of localProducts){
-    const {data:inserted,error:insertError}=await supabaseClient.from('produtos').insert(toCloud(item)).select('id,nome,preco,estoque,categoria,descricao').single();
-    if(insertError)throw insertError;
-    migrated.push(fromCloud(inserted));
-   }
-   products=migrated;save();cloudReady=true;
-   cloudStatus('Conectado! Seus produtos deste aparelho foram transferidos para o Supabase.');
-  }else{
-   products=cloudRows.map(fromCloud);cloudReady=true;save();
-   cloudStatus('Conectado ao Supabase. Seus produtos estão sendo carregados da nuvem.');
-  }
+  products=(data||[]).map(fromCloud);cloudReady=true;save();
+  cloudStatus('Conectado ao Supabase. Seus produtos estão sendo carregados da nuvem.');
  }catch(err){
   cloudReady=false;cloudStatus('Não foi possível carregar do Supabase: '+(err.message||'verifique as permissões da tabela produtos')+'. Seus dados locais foram mantidos.',true);
  }
@@ -361,9 +346,9 @@ function shareStore(){if(!products.length){alert('Cadastre produtos antes de com
 render();
 renderSales();
 const savedStorePhone=document.getElementById('storeWhatsApp');if(savedStorePhone)savedStorePhone.value=localStorage.getItem(STORE_PHONE_KEY)||'';
-loadCloudProducts();
+</script>
+<script>
+window.addEventListener('load',()=>{loadCloudProducts();});
 </script>
 </body>
 </html>
-<script>
-</script>
