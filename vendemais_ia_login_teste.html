@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1769e0">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>VendeMais IA</title>
+<style>
+:root{--blue:#1769e0;--blue2:#eaf2ff;--ink:#17243a;--muted:#68758a;--line:#e5ebf3;--bg:#f5f8fc;--white:#fff;--green:#12805c;--shadow:0 12px 34px rgba(24,54,96,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:11px;padding:0 9px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#1769e0,#55a4ff);display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px}.brand b{font-size:19px;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px}.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#58667b;text-align:left;padding:12px 13px;border-radius:11px;font-weight:600}.nav button.active,.nav button:hover{background:var(--blue2);color:var(--blue)}.side-note{margin-top:auto;background:#f2f7ff;border:1px solid #dce9ff;padding:14px;border-radius:14px;color:#52637c;font-size:12px}.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:5}.topbar strong{font-size:14px}.topbar span{color:var(--muted);font-size:13px}.content{max-width:1180px;margin:auto;padding:30px 32px 60px}.page{display:none}.page.active{display:block}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em}.heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:24px}.heading h1{margin:4px 0;font-size:28px;letter-spacing:-.8px}.heading p{margin:0;color:var(--muted)}.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;box-shadow:0 5px 14px rgba(23,105,224,.18)}.btn.secondary{background:#edf4ff;color:var(--blue);box-shadow:none}.btn.ghost{background:#fff;color:#52637c;border:1px solid var(--line);box-shadow:none}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.stat,.panel,.tool-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:18px}.stat small{color:var(--muted);font-weight:600}.stat strong{display:block;font-size:27px;margin-top:6px;letter-spacing:-.7px}.stat em{font-style:normal;color:var(--green);font-size:12px}.grid2{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}.panel{padding:20px}.panel h2{font-size:16px;margin:0 0 14px}.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.quick button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;text-align:left;color:var(--ink);font-weight:700}.quick button span{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:4px}.quick button:hover{border-color:#a9caff;background:#f8fbff}.notice{background:#f2f7ff;border:1px solid #dce9ff;color:#536783;padding:13px 15px;border-radius:12px;font-size:13px;margin-top:14px}.field{display:grid;gap:6px;margin-bottom:13px}.field label{font-size:13px;font-weight:700;color:#45536a}.field input,.field textarea,.field select{width:100%;border:1px solid #dbe3ee;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field textarea:focus{border-color:#78aaff;box-shadow:0 0 0 3px #eaf2ff}.field textarea{min-height:100px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.toolbar input{flex:1;min-width:180px;border:1px solid var(--line);padding:10px 12px;border-radius:10px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:560px}.table th,.table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}.table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em}.empty{text-align:center;color:var(--muted);padding:25px}.pill{background:#edf4ff;color:var(--blue);padding:4px 8px;border-radius:99px;font-size:11px;font-weight:700}.output{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);padding:15px;border-radius:12px;min-height:90px;color:#34445c}.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tool-card{padding:18px}.tool-icon{width:38px;height:38px;border-radius:12px;background:var(--blue2);display:grid;place-items:center;color:var(--blue);font-size:19px}.tool-card h3{font-size:15px;margin:12px 0 4px}.tool-card p{font-size:12px;color:var(--muted);margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px}.row-actions{display:flex;gap:7px}.linkbtn{border:0;background:none;color:var(--blue);font-weight:700;padding:4px}.quick-replies{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.quick-replies button{border:1px solid #dbe3ee;background:#edf4ff;color:#1769e0;border-radius:9px;padding:8px 10px;font-size:12px;font-weight:700}.footer{text-align:center;color:#8a96a8;font-size:11px;padding:20px}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{padding:12px 14px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{padding:0 4px}.nav{display:flex;overflow:auto;padding-bottom:2px}.nav button{white-space:nowrap;padding:9px 11px}.side-note{display:none}.topbar{height:54px;padding:0 18px}.content{padding:22px 16px 45px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.tools{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.heading{display:block}.heading .btn{margin-top:14px}.heading h1{font-size:24px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.quick{grid-template-columns:1fr 1fr}.tools{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.topbar span{display:none}}
+
+/* Layout mobile reforçado: evita rolagem lateral no iPhone */
+@media (max-width: 520px) {
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; max-width: 100%; overflow-x: clip; }
+  .app { display: block; width: 100%; max-width: 100%; min-width: 0; }
+  .sidebar, .main, .content, .page { width: 100%; max-width: 100%; min-width: 0; }
+  .sidebar { padding: 12px 12px 10px; }
+  .brand { min-width: 0; }
+  .brand > div:last-child { min-width: 0; }
+  .nav { display: flex; width: 100%; max-width: 100%; overflow-x: auto; }
+  .nav button { flex: 0 0 auto; white-space: nowrap; }
+  .topbar { width: 100%; max-width: 100%; padding: 0 14px; }
+  .content { padding: 18px 14px 36px; overflow: hidden; }
+  .heading { display: block; width: 100%; min-width: 0; }
+  .heading > div { min-width: 0; max-width: 100%; }
+  .heading h1, .heading p { max-width: 100%; overflow-wrap: anywhere; word-break: normal; }
+  .stats { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .stat, .panel, .tool-card { width: 100%; max-width: 100%; min-width: 0; }
+  .grid2, .tools, .formgrid, .quick { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .field, .field input, .field textarea, .field select,
+  input, textarea, select, button { max-width: 100%; min-width: 0; }
+  .tablewrap { width: 100%; max-width: 100%; overflow-x: auto; }
+  .row-actions { flex-wrap: wrap; }
+  img, video, iframe { max-width: 100%; }
+}
+
+
+/* Identidade visual VendeMais IA — azul e branco */
+:root{
+  --blue:#155eef;
+  --blue2:#edf4ff;
+  --ink:#14213d;
+  --muted:#66758f;
+  --line:#e6ecf5;
+  --bg:#f6f8fc;
+  --white:#ffffff;
+  --green:#12805c;
+  --shadow:0 8px 26px rgba(18,52,110,.07);
+}
+body{background:var(--bg);color:var(--ink)}
+.sidebar{background:#fff;border-right:1px solid var(--line)}
+.logo{background:linear-gradient(145deg,#155eef,#63a4ff);box-shadow:0 6px 16px rgba(21,94,239,.22)}
+.brand b{color:#14213d}
+.nav button{transition:background .18s ease,color .18s ease}
+.nav button.active{background:#eaf2ff;color:#155eef}
+.topbar{box-shadow:0 2px 10px rgba(20,45,90,.025)}
+.content{padding-top:32px}
+.heading h1{color:#14213d}
+.stat,.panel,.tool-card{border-color:#e8edf5;box-shadow:0 8px 24px rgba(18,52,110,.055);transition:transform .18s ease,box-shadow .18s ease}
+.stat:hover,.tool-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(18,52,110,.09)}
+.stat strong{color:#155eef}
+.btn{background:linear-gradient(135deg,#155eef,#2878f5);border-radius:11px;box-shadow:0 6px 15px rgba(21,94,239,.18)}
+.btn.secondary{background:#edf4ff;color:#155eef;border:1px solid #dce9ff}
+.btn.ghost{background:#fff}
+.quick button{border-color:#e7edf6;transition:border-color .18s ease,background .18s ease}
+.quick button:hover{border-color:#a9caff;background:#f5f9ff}
+.field input,.field textarea,.field select,.toolbar input{border-color:#dfe7f2;border-radius:11px}
+.field input:focus,.field textarea:focus,.field select:focus,.toolbar input:focus{border-color:#7eacff;box-shadow:0 0 0 3px #eaf2ff}
+.quick-replies button{border-color:#dce9ff;background:#edf4ff;color:#155eef}
+.pill{background:#edf4ff;color:#155eef}
+.notice{background:#f1f6ff;border-color:#dfebff}
+@media(max-width:850px){
+ .sidebar{padding:13px 14px 10px}
+ .nav{scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ .nav button{border-radius:10px}
+ .content{padding:20px 16px 42px}
+}
+@media(max-width:520px){
+ .content{padding:18px 13px 34px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .stat{padding:14px 12px;border-radius:14px}
+ .stat strong{font-size:21px;overflow-wrap:anywhere}
+ .stat small{font-size:11px}
+ .grid2,.tools,.formgrid{grid-template-columns:minmax(0,1fr)}
+ .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick button{padding:12px 10px;font-size:13px}
+ .panel,.tool-card{padding:16px;border-radius:14px}
+ .heading h1{font-size:23px;line-height:1.2}
+ .heading p{font-size:13px}
+ .topbar{padding:0 13px}
+ .table{min-width:520px}
+}
+
+
+.auth-screen{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#edf4ff,#f8fbff);display:grid;place-items:center;padding:18px}
+.auth-card{width:min(100%,420px);background:#fff;border:1px solid #e2eaf6;border-radius:20px;padding:24px;box-shadow:0 18px 55px rgba(18,52,110,.14)}
+.auth-card h1{margin:0 0 6px;color:#14213d;font-size:25px}.auth-card p{color:#66758f;margin:0 0 18px}.auth-card .btn{width:100%;margin-top:8px}.auth-switch{border:0;background:none;color:#155eef;font-weight:700;padding:12px;width:100%}.auth-error{color:#a33b2b;background:#fff4f2;border:1px solid #ffd6cf;padding:10px;border-radius:10px;font-size:13px;margin:10px 0;display:none}.user-tools{display:flex;align-items:center;gap:10px}.user-tools button{border:1px solid #dfe7f2;background:white;color:#155eef;border-radius:9px;padding:7px 10px;font-weight:700}
+
+</style>
+</head>
+<body>
+<div id="authScreen" class="auth-screen" style="display:none">
+ <div class="auth-card">
+  <div class="brand" style="padding:0 0 18px"><div class="logo">V</div><div><b>VendeMais IA</b><small>Seu comércio mais forte</small></div></div>
+  <h1 id="authTitle">Entrar na sua loja</h1><p id="authSubtitle">Acesse seus produtos, estoque e vendas com segurança.</p>
+  <form id="authForm">
+   <div class="field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="voce@exemplo.com"></div>
+   <div class="field"><label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div>
+   <div id="authError" class="auth-error"></div>
+   <button class="btn" id="authSubmit" type="submit">Entrar</button>
+  </form>
+  <button class="auth-switch" id="authToggle" type="button">Ainda não tenho conta — Criar cadastro</button>
+  <p class="small muted" style="margin:4px 0 0">Seus dados serão vinculados à sua conta.</p>
+ </div>
+</div>
+
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">V</div><div><b>VendeMais IA</b><small>Seu comércio mais forte</small></div></div>
+  <nav class="nav" id="nav">
+    <button class="active" data-page="inicio">⌂ &nbsp; Visão geral</button>
+    <button data-page="produtos">▦ &nbsp; Produtos</button>
+    <button data-page="vendas">💰 &nbsp; Vendas</button>
+    <button data-page="marketing">✦ &nbsp; Marketing IA</button>
+    <button data-page="vitrine">▣ &nbsp; Vitrine digital</button>
+     <button data-page="atendimento">☎ &nbsp; Atendimento</button>
+  </nav>
+  <div class="side-note"><b>Primeira versão gratuita</b><br>Seus dados ficam salvos neste navegador. Faça backup antes de trocar de aparelho.</div>
+</aside>
+<main class="main">
+<header class="topbar"><strong id="topTitle">Visão geral</strong><div class="user-tools"><span id="signedEmail">Acesso protegido</span><button type="button" id="signOutBtn">Sair</button></div></header>
+<div class="content">
+<section class="page active" id="inicio">
+ <div class="heading"><div><div class="eyebrow">Bem-vindo ao seu negócio</div><h1>Vamos vender mais hoje?</h1><p>Organize seus produtos e prepare divulgações em poucos minutos.</p></div><button class="btn" onclick="showPage('produtos')">＋ Cadastrar produto</button></div>
+ <div class="stats">
+  <div class="stat"><small>Produtos cadastrados</small><strong id="statProducts">0</strong><em>Na sua vitrine</em></div>
+  <div class="stat"><small>Itens em estoque</small><strong id="statStock">0</strong><em>Unidades registradas</em></div>
+  <div class="stat"><small>Valor do estoque</small><strong id="statValue">R$ 0,00</strong><em>Preço de venda × quantidade</em></div>
+  <div class="stat"><small>Estoque baixo</small><strong id="statLow">0</strong><em>5 unidades ou menos</em></div>
+ </div>
+ <div class="grid2">
+  <div class="panel"><h2>Acesso rápido</h2><div class="quick">
+   <button onclick="showPage('marketing')">✦ Criar anúncio<span>Texto para divulgar um produto</span></button>
+   <button onclick="showPage('marketing')">％ Criar promoção<span>Prepare uma oferta especial</span></button>
+   <button onclick="showPage('produtos')">＋ Cadastrar produto<span>Adicione preço e estoque</span></button>
+   <button onclick="showPage('vitrine')">▣ Ver minha vitrine<span>Compartilhe seus produtos</span></button>
+  </div><div class="notice">Dica: cadastre alguns produtos primeiro. Depois você poderá gerar textos de divulgação usando as informações deles.</div></div>
+  <div class="panel"><h2>Estoque que precisa de atenção</h2><div id="lowStock" class="empty">Nenhum produto cadastrado ainda.</div></div>
+ </div>
+</section>
+<section class="page" id="produtos">
+ <div class="heading"><div><div class="eyebrow">Catálogo e estoque</div><h1>Seus produtos</h1><p>Cadastre e acompanhe os itens da sua loja.</p></div></div>
+ <div class="panel">
+  <form id="productForm">
+   <input type="hidden" id="editId">
+   <div class="formgrid">
+    <div class="field"><label for="pname">Nome do produto *</label><input id="pname" required placeholder="Ex.: Camiseta básica"></div>
+    <div class="field"><label for="pcat">Categoria</label><input id="pcat" placeholder="Ex.: Camisetas"></div>
+    <div class="field"><label for="pprice">Preço de venda (R$) *</label><input id="pprice" required type="number" min="0" step="0.01" placeholder="59,90"></div>
+    <div class="field"><label for="pstock">Quantidade em estoque</label><input id="pstock" type="number" min="0" step="1" value="0"></div>
+   </div>
+   <div class="field"><label for="pdesc">Descrição curta</label><textarea id="pdesc" placeholder="Cor, tamanho, material ou detalhes do produto..."></textarea></div>
+   <button class="btn" type="submit" id="saveProduct">Salvar produto</button> <button class="btn ghost" type="button" onclick="resetProduct()">Limpar</button>
+  </form>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0">Catálogo</h2><input id="searchProducts" placeholder="Buscar produto..." aria-label="Buscar produto"></div><div class="tablewrap"><table class="table"><thead><tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Ações</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+</section>
+<section class="page" id="vendas">
+ <div class="heading"><div><div class="eyebrow">Movimentação do caixa</div><h1>Registrar vendas</h1><p>Registre cada venda e atualize o estoque automaticamente.</p></div></div>
+ <div class="stats">
+  <div class="stat"><small>Vendas registradas</small><strong id="salesCount">0</strong><em>Histórico neste aparelho</em></div>
+  <div class="stat"><small>Total vendido</small><strong id="salesTotal">R$ 0,00</strong><em>Soma das vendas registradas</em></div>
+ </div>
+ <div class="panel">
+  <h2>Nova venda</h2>
+  <form id="saleForm">
+   <div class="formgrid">
+    <div class="field"><label for="saleProduct">Produto *</label><select id="saleProduct" required><option value="">Selecione um produto</option></select></div>
+    <div class="field"><label for="saleQty">Quantidade *</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div>
+    <div class="field"><label for="saleCustomer">Nome do cliente (opcional)</label><input id="saleCustomer" placeholder="Ex.: Maria"></div>
+    <div class="field"><label for="saleDate">Data</label><input id="saleDate" type="date" required></div>
+   </div>
+   <div class="notice" id="saleAvailability">Selecione um produto para ver o estoque disponível.</div>
+   <button class="btn" type="submit">Registrar venda</button>
+  </form>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="toolbar"><h2 style="margin:0">Histórico de vendas</h2></div><div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th>Qtd.</th><th>Total</th></tr></thead><tbody id="saleRows"></tbody></table></div></div>
+ <div class="notice">Produtos e vendas são sincronizados com o Supabase quando a conexão está ativa. Mantenha sua conta e suas permissões protegidas.</div>
+</section>
+<section class="page" id="marketing">
+ <div class="heading"><div><div class="eyebrow">Divulgação para vender mais</div><h1>Marketing IA</h1><p>Prepare textos prontos para suas redes sociais e WhatsApp.</p></div></div>
+ <div class="grid2">
+  <div class="panel">
+   <div class="field"><label for="mtype">O que você quer criar?</label><select id="mtype"><option value="anuncio">Anúncio de produto</option><option value="legenda">Legenda para Instagram/TikTok</option><option value="promocao">Texto de promoção</option><option value="whatsapp">Mensagem para WhatsApp</option></select></div>
+   <div class="field"><label for="mproduct">Produto ou serviço</label><input id="mproduct" placeholder="Ex.: Vestido midi floral"></div>
+   <div class="formgrid"><div class="field"><label for="mprice">Preço</label><input id="mprice" placeholder="Ex.: R$ 89,90"></div><div class="field"><label for="maudience">Público</label><input id="maudience" placeholder="Ex.: Mulheres adultas"></div></div>
+   <div class="field"><label for="mfeatures">Diferenciais / detalhes</label><textarea id="mfeatures" placeholder="Ex.: tecido leve, várias cores, tamanhos P ao GG"></textarea></div>
+   <button class="btn" onclick="generateCopy()">✦ Gerar texto</button>
+   <p class="small muted">Esta versão usa modelos de texto locais, sem consumir créditos nem chamar uma API de IA.</p>
+  </div>
+  <div class="panel"><h2>Seu texto pronto</h2><div id="copyOutput" class="output">Preencha os dados do produto e toque em “Gerar texto”.</div><div class="row-actions" style="margin-top:12px"><button class="btn secondary" onclick="copyOutput()">Copiar texto</button><button class="btn ghost" onclick="shareOutput()">Compartilhar</button></div><div class="notice">Para uma versão com geração realmente automática por IA, depois conectaremos um serviço compatível. Não há integração paga nesta demonstração.</div></div>
+ </div>
+</section>
+<section class="page" id="vitrine">
+ <div class="heading"><div><div class="eyebrow">Mostre o que sua loja vende</div><h1>Vitrine digital</h1><p>Uma lista simples dos seus produtos para compartilhar.</p></div><button class="btn secondary" onclick="shareStore()">Compartilhar vitrine</button></div>
+ <div class="panel" style="margin-bottom:16px">
+  <h2>WhatsApp da sua loja</h2>
+  <p class="muted small">Informe o número que receberá os pedidos. Use 55 + DDD + telefone, somente números.</p>
+  <div class="formgrid">
+   <div class="field"><label for="storeWhatsApp">Número do WhatsApp da loja</label><input id="storeWhatsApp" type="tel" inputmode="numeric" placeholder="Ex.: 5591999999999"></div>
+   <div class="field" style="justify-content:end"><button class="btn" type="button" onclick="saveStoreWhatsApp()">Salvar WhatsApp da loja</button></div>
+  </div>
+  <div class="notice">O botão de compra abre uma conversa no WhatsApp com o pedido preenchido. O cliente ainda precisa tocar em enviar.</div>
+ </div>
+ <div id="storefront" class="tools"></div>
+</section>
+<section class="page" id="atendimento">
+  <div class="heading"><div><div class="eyebrow">Relacionamento com clientes</div><h1>Atendimento</h1><p>Prepare uma mensagem e continue a conversa pelo WhatsApp.</p></div></div>
+  <div class="panel">
+   <div class="field"><label for="atNome">Nome do cliente</label><input id="atNome" placeholder="Ex.: Maria"></div>
+   <div class="field"><label for="atTelefone">WhatsApp do cliente (com DDD)</label><input id="atTelefone" type="tel" inputmode="tel" placeholder="Ex.: 5591999999999"></div>
+   <div class="field"><label>Mensagens prontas</label>
+    <div class="quick-replies">
+     <button type="button" onclick="useQuickReply('Olá! Seja bem-vindo(a)! Como posso ajudar?')">Boas-vindas</button>
+     <button type="button" onclick="useQuickReply('Olá! Esse produto ainda está disponível. Quer que eu confira os detalhes para você?')">Produto disponível</button>
+     <button type="button" onclick="useQuickReply('Posso reservar esse produto para você. Qual opção ou tamanho deseja?')">Fazer reserva</button>
+     <button type="button" onclick="useQuickReply('Obrigado pela sua compra! Agradecemos a preferência. Volte sempre!')">Agradecer compra</button>
+     <button type="button" onclick="useQuickReply('Olá! Passando para saber se ficou alguma dúvida. Estou à disposição para ajudar!')">Retomar contato</button>
+    </div>
+   </div>
+   <div class="field"><label for="atMensagem">Mensagem</label><textarea id="atMensagem" placeholder="Digite sua mensagem ou escolha uma mensagem pronta acima..."></textarea></div>
+   <button class="btn" type="button" onclick="openCustomerWhatsApp()">Abrir WhatsApp</button>
+   <div class="notice">As mensagens prontas apenas preenchem o campo acima. Você pode editar o texto antes de abrir o WhatsApp. O envio é feito por você dentro do WhatsApp.</div>
+  </div>
+ </section>
+ <div class="footer">VendeMais IA • Protótipo inicial gratuito • Sincronização em nuvem em teste</div>
+</div>
+</main>
+</div>
+<script>
+const KEY='vendemaisia_products_v1';
+// Conexão Supabase do VendeMais IA
+const SUPABASE_URL='https://peaczcrbmsxaoeddopwx.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_aC9_dzfrqdZOYdCs14506Q_rr8DdvZG';
+const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser=null;
+let authMode='login';
+let cloudReady=false;
+let cloudBusy=false;
+let products=[];
+const SALES_KEY='vendemaisia_sales_v1';
+let sales=[];
+let salesCloudReady=false;
+let salesBusy=false;
+const STORE_PHONE_KEY='vendemaisia_store_whatsapp_v1';
+let currentOutput='';
+const money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function save(){localStorage.setItem(KEY,JSON.stringify(products));render();}
+function saveSales(){localStorage.setItem(SALES_KEY,JSON.stringify(sales));renderSales();}
+function cloudStatus(message, bad=false){
+ let el=document.getElementById('cloudStatus');
+ if(!el){el=document.createElement('div');el.id='cloudStatus';el.className='notice';document.querySelector('.topbar').after(el);}
+ el.textContent=message;el.style.background=bad?'#fff4f2':'#f1f6ff';el.style.borderColor=bad?'#ffd6cf':'#dfebff';el.style.color=bad?'#a33b2b':'#536783';
+}
+function toCloud(p){return {nome:p.name,preco:p.price,estoque:p.stock,categoria:p.category||'',descricao:p.desc||'',user_id:currentUser.id};}
+function fromCloud(row){return {id:String(row.id),name:row.nome||'',price:Number(row.preco||0),stock:Number(row.estoque||0),category:row.categoria||'',desc:row.descricao||''};}
+async function loadCloudProducts(){
+ if(!supabaseClient){cloudStatus('Não foi possível iniciar a biblioteca de conexão. Verifique sua internet e recarregue.',true);return;}
+ cloudBusy=true;cloudStatus('Conectando ao banco de dados...');
+ try{
+  const {data,error}=await supabaseClient.from('produtos').select('id,nome,preco,estoque,categoria,descricao').eq('user_id',currentUser.id).order('created_at',{ascending:true});
+  if(error)throw error;
+  products=(data||[]).map(fromCloud);cloudReady=true;save();
+  cloudStatus('Conectado ao Supabase. Seus produtos estão sendo carregados da nuvem.');
+ }catch(err){
+  cloudReady=false;cloudStatus('Não foi possível carregar do Supabase: '+(err.message||'verifique as permissões da tabela produtos')+'. Seus dados locais foram mantidos.',true);
+ }
+ cloudBusy=false;
+}
+async function saveProductToCloud(item, existingId){
+ if(!cloudReady)throw new Error('O banco ainda não está conectado. Confira a mensagem no topo do aplicativo.');
+ if(existingId){
+  const {data,error}=await supabaseClient.from('produtos').update(toCloud(item)).eq('id',existingId).eq('user_id',currentUser.id).select('id').single();
+  if(error)throw error;return String(data.id);
+ }else{
+  const {data,error}=await supabaseClient.from('produtos').insert(toCloud(item)).select('id').single();
+  if(error)throw error;return String(data.id);
+ }
+}
+async function deleteProductFromCloud(id){
+ if(!cloudReady)throw new Error('O banco ainda não está conectado.');
+ const {error}=await supabaseClient.from('produtos').delete().eq('id',id).eq('user_id',currentUser.id);
+ if(error)throw error;
+}
+function saleToCloud(s){return {produto_id: /^\d+$/.test(String(s.productId||''))?Number(s.productId):null,produto_nome:s.productName,quantidade:Number(s.quantity),preco_unitario:Number(s.unitPrice),total:Number(s.total),cliente:s.customer||null,data_venda:s.date,user_id:currentUser.id};}
+function saleFromCloud(r){return {id:String(r.id),productId:r.produto_id==null?'':String(r.produto_id),productName:r.produto_nome||'Produto',customer:r.cliente||'',quantity:Number(r.quantidade||0),unitPrice:Number(r.preco_unitario||0),total:Number(r.total||0),date:r.data_venda||''};}
+async function loadCloudSales(){
+ if(!supabaseClient||!cloudReady)return;
+ try{
+  const {data,error}=await supabaseClient.from('vendas').select('id,produto_id,produto_nome,quantidade,preco_unitario,total,cliente,data_venda').eq('user_id',currentUser.id).order('data_venda',{ascending:false}).order('id',{ascending:false});
+  if(error)throw error;
+  sales=(data||[]).map(saleFromCloud);
+  salesCloudReady=true;localStorage.setItem(SALES_KEY,JSON.stringify(sales));renderSales();
+  cloudStatus('Conectado ao Supabase. Produtos e histórico de vendas sincronizados.');
+ }catch(err){salesCloudReady=false;cloudStatus('Produtos conectados, mas não foi possível sincronizar as vendas: '+(err.message||'verifique a tabela vendas e suas permissões')+'.',true);}
+}
+async function insertSaleCloud(s){
+ if(!salesCloudReady)throw new Error('O histórico de vendas ainda não está conectado ao Supabase. Aguarde a sincronização.');
+ const {data,error}=await supabaseClient.from('vendas').insert(saleToCloud(s)).select('id').single();
+ if(error)throw error;return String(data.id);
+}
+async function updateProductStockCloud(p){
+ const {error}=await supabaseClient.from('produtos').update(toCloud(p)).eq('id',p.id).eq('user_id',currentUser.id);
+ if(error)throw error;
+}
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const names={inicio:'Visão geral',produtos:'Produtos',marketing:'Marketing IA',vitrine:'Vitrine digital',atendimento:'Atendimento',vendas:'Vendas'};document.getElementById('topTitle').textContent=names[id];}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+function resetProduct(){document.getElementById('productForm').reset();document.getElementById('editId').value='';document.getElementById('pstock').value=0;document.getElementById('saveProduct').textContent='Salvar produto';}
+document.getElementById('productForm').addEventListener('submit',async e=>{e.preventDefault();if(cloudBusy)return;const id=document.getElementById('editId').value;const item={id:id||'',name:document.getElementById('pname').value.trim(),category:document.getElementById('pcat').value.trim(),price:Number(document.getElementById('pprice').value),stock:Number(document.getElementById('pstock').value||0),desc:document.getElementById('pdesc').value.trim()};const btn=document.getElementById('saveProduct');btn.disabled=true;btn.textContent='Salvando...';try{item.id=await saveProductToCloud(item,id);if(id)products=products.map(p=>p.id===id?item:p);else products.push(item);save();resetProduct();cloudStatus('Produto salvo no Supabase com sucesso!');}catch(err){cloudStatus('Falha ao salvar na nuvem: '+(err.message||'erro desconhecido')+'. O produto não foi marcado como salvo.',true);alert('Não foi possível salvar no banco: '+(err.message||'verifique as permissões no Supabase.'));}finally{btn.disabled=false;btn.textContent=id?'Atualizar produto':'Salvar produto';}});
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;document.getElementById('editId').value=p.id;document.getElementById('pname').value=p.name;document.getElementById('pcat').value=p.category;document.getElementById('pprice').value=p.price;document.getElementById('pstock').value=p.stock;document.getElementById('pdesc').value=p.desc;document.getElementById('saveProduct').textContent='Atualizar produto';showPage('produtos');window.scrollTo({top:0,behavior:'smooth'});}
+async function deleteProduct(id){if(confirm('Excluir este produto?')){try{await deleteProductFromCloud(id);products=products.filter(p=>p.id!==id);save();cloudStatus('Produto excluído do Supabase.');}catch(err){alert('Não foi possível excluir no banco: '+(err.message||'erro desconhecido'));cloudStatus('Falha ao excluir no Supabase.',true);}}}
+function render(){document.getElementById('statProducts').textContent=products.length;document.getElementById('statStock').textContent=products.reduce((s,p)=>s+p.stock,0);document.getElementById('statValue').textContent=money(products.reduce((s,p)=>s+p.price*p.stock,0));const low=products.filter(p=>p.stock<=5);document.getElementById('statLow').textContent=low.length;document.getElementById('lowStock').innerHTML=low.length?low.map(p=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(p.name)}</b><span class="pill">${p.stock} un.</span></div>`).join(''):'<div class="empty">Nenhum produto com estoque baixo.</div>';
+const q=(document.getElementById('searchProducts')?.value||'').toLowerCase();const list=products.filter(p=>(p.name+' '+p.category).toLowerCase().includes(q));document.getElementById('productRows').innerHTML=list.length?list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.desc)}</span></td><td>${esc(p.category||'—')}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><div class="row-actions"><button class="linkbtn" onclick="editProduct('${p.id}')">Editar</button><button class="linkbtn" onclick="deleteProduct('${p.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhum produto encontrado. Cadastre o primeiro acima.</td></tr>';
+refreshSaleProducts();const phoneField=document.getElementById('storeWhatsApp');if(phoneField && document.activeElement!==phoneField)phoneField.value=localStorage.getItem(STORE_PHONE_KEY)||'';document.getElementById('storefront').innerHTML=products.length?products.map(p=>`<article class="tool-card"><div class="tool-icon">▣</div><h3>${esc(p.name)}</h3><p>${esc(p.desc||p.category||'Produto disponível na loja')}</p><strong style="color:var(--blue);font-size:18px">${money(p.price)}</strong><p>${p.stock>0?p.stock+' unidade(s) em estoque':'Consulte disponibilidade'}</p><div class="row-actions"><button class="btn" ${p.stock<=0?'disabled':''} onclick="buyProduct('${p.id}')">Comprar pelo WhatsApp</button><button class="btn secondary" onclick="shareProduct('${p.id}')">Compartilhar</button></div></article>`).join(''):'<div class="panel empty" style="grid-column:1/-1">Sua vitrine está vazia. Cadastre produtos para começar.</div>';}
+function saveStoreWhatsApp(){const field=document.getElementById('storeWhatsApp');const phone=(field.value||'').replace(/\D/g,'');if(phone.length!==12&&phone.length!==13){alert('Digite o número com código do país 55, DDD e telefone. Ex.: 5591999999999');return;}if(!phone.startsWith('55')){alert('Inclua o código do Brasil 55 antes do DDD.');return;}localStorage.setItem(STORE_PHONE_KEY,phone);field.value=phone;alert('WhatsApp da loja salvo!');}
+function buyProduct(id){const p=products.find(x=>x.id===id);if(!p)return;if(p.stock<=0){alert('Este produto está sem estoque no momento.');return;}const phone=(localStorage.getItem(STORE_PHONE_KEY)||'').replace(/\D/g,'');if(!phone){alert('Primeiro informe e salve o WhatsApp da sua loja no início da Vitrine digital.');document.getElementById('storeWhatsApp')?.focus();return;}const message=`Olá! Tenho interesse em comprar:\nProduto: ${p.name}\nPreço: ${money(p.price)}\nQuantidade: 1\nPode confirmar a disponibilidade?`;window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank');}
+function refreshSaleProducts(){
+ const select=document.getElementById('saleProduct'); if(!select)return;
+ const current=select.value;
+ select.innerHTML='<option value="">Selecione um produto</option>'+products.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${money(p.price)} (estoque: ${p.stock})</option>`).join('');
+ if(products.some(p=>p.id===current))select.value=current;
+ updateSaleAvailability();
+}
+function updateSaleAvailability(){
+ const id=document.getElementById('saleProduct')?.value;
+ const p=products.find(x=>x.id===id); const qty=Number(document.getElementById('saleQty')?.value||1);
+ const box=document.getElementById('saleAvailability'); if(!box)return;
+ box.textContent=p?`Preço: ${money(p.price)} • Estoque disponível: ${p.stock} • Total: ${money(p.price*qty)}`:'Selecione um produto para ver o estoque disponível.';
+}
+document.getElementById('saleProduct').addEventListener('change',updateSaleAvailability);
+document.getElementById('saleQty').addEventListener('input',updateSaleAvailability);
+document.getElementById('saleDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('saleForm').addEventListener('submit',async e=>{
+ e.preventDefault(); if(salesBusy)return;
+ const id=document.getElementById('saleProduct').value; const p=products.find(x=>x.id===id); const qty=Number(document.getElementById('saleQty').value);
+ if(!p){alert('Selecione um produto.');return;}
+ if(!Number.isInteger(qty)||qty<1){alert('Informe uma quantidade válida.');return;}
+ if(qty>p.stock){alert(`Estoque insuficiente. Disponível: ${p.stock} unidade(s).`);return;}
+ if(!cloudReady||!salesCloudReady){alert('Aguarde a conexão com o Supabase antes de registrar a venda.');return;}
+ const sale={id:'',productId:p.id,productName:p.name,customer:document.getElementById('saleCustomer').value.trim(),quantity:qty,unitPrice:Number(p.price),total:Number(p.price)*qty,date:document.getElementById('saleDate').value};
+ const oldStock=p.stock; const btn=document.querySelector('#saleForm button[type="submit"]'); salesBusy=true;if(btn){btn.disabled=true;btn.textContent='Salvando venda...';}
+ try{
+  sale.id=await insertSaleCloud(sale);
+  p.stock-=qty;
+  try{await updateProductStockCloud(p);}catch(stockErr){await supabaseClient.from('vendas').delete().eq('id',sale.id);p.stock=oldStock;throw stockErr;}
+  sales.unshift(sale);localStorage.setItem(KEY,JSON.stringify(products));localStorage.setItem(SALES_KEY,JSON.stringify(sales));
+  document.getElementById('saleQty').value=1;document.getElementById('saleCustomer').value='';render();renderSales();refreshSaleProducts();cloudStatus('Venda e estoque salvos no Supabase com sucesso!');alert('Venda registrada na nuvem e estoque atualizado!');
+ }catch(err){p.stock=oldStock;cloudStatus('Não foi possível registrar a venda no Supabase: '+(err.message||'erro desconhecido')+'.',true);alert('Falha ao salvar a venda: '+(err.message||'verifique a conexão e as permissões.'));}
+ finally{salesBusy=false;if(btn){btn.disabled=false;btn.textContent='Registrar venda';}}
+});
+function renderSales(){
+ const count=document.getElementById('salesCount'); if(!count)return;
+ count.textContent=sales.length; document.getElementById('salesTotal').textContent=money(sales.reduce((sum,x)=>sum+Number(x.total||0),0));
+ document.getElementById('saleRows').innerHTML=sales.length?sales.map(x=>`<tr><td>${esc(x.date||'—')}</td><td><b>${esc(x.productName||'Produto')}</b></td><td>${esc(x.customer||'—')}</td><td>${Number(x.quantity)||0}</td><td>${money(x.total)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Nenhuma venda registrada ainda.</td></tr>';
+}
+function useQuickReply(message){
+ const name=document.getElementById('atNome').value.trim();
+ document.getElementById('atMensagem').value=name?message.replace('Olá!',`Olá, ${name}!`):message;
+}
+function openCustomerWhatsApp(){
+ const phone=document.getElementById('atTelefone').value.replace(/\\D/g,'');
+ const message=document.getElementById('atMensagem').value.trim();
+ if(!phone){alert('Digite o WhatsApp com código do país e DDD. Ex.: 5591999999999');return;}
+ if(phone.length<12||phone.length>13){alert('Confira o número. Use 55 + DDD + telefone.');return;}
+ if(!message){alert('Digite uma mensagem ou escolha uma mensagem pronta.');return;}
+ window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank');
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('searchProducts').addEventListener('input',render);
+function generateCopy(){const type=document.getElementById('mtype').value;const name=document.getElementById('mproduct').value.trim()||'nosso produto';const price=document.getElementById('mprice').value.trim();const audience=document.getElementById('maudience').value.trim();const details=document.getElementById('mfeatures').value.trim();const priceText=price?' por '+price:'';const detailText=details?' '+details+'.':'';const who=audience?' Pensado especialmente para '+audience+'.':'';let text='';
+if(type==='anuncio')text=`✨ Conheça ${name}!${detailText}${who} Aproveite e garanta o seu${priceText}. 📲 Chame a gente para saber mais!`;
+if(type==='legenda')text=`Seu próximo favorito pode estar aqui! 💙 ${name}.${detailText}${priceText?' Disponível por '+price+'.':''}${who} Gostou? Envie uma mensagem e peça o seu! #novidade #oferta #compras`;
+if(type==='promocao')text=`🔥 OFERTA ESPECIAL! 🔥\n${name}${priceText?'\nPor apenas '+price:''}.${detailText}\nNão deixe para depois: fale com nossa loja e consulte a disponibilidade!`;
+if(type==='whatsapp')text=`Olá! 😊 Obrigado por entrar em contato.\nTemos ${name}${priceText? ' por '+price:''}.${detailText}\nQuer que eu te passe mais informações ou confira as opções disponíveis?`;
+currentOutput=text;document.getElementById('copyOutput').textContent=text;}
+async function copyOutput(){if(!currentOutput){alert('Gere um texto primeiro.');return;}try{await navigator.clipboard.writeText(currentOutput);alert('Texto copiado!');}catch(e){alert('Não foi possível copiar automaticamente. Selecione o texto e copie.');}}
+function shareText(t){if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard?.writeText(t);alert('Texto copiado para compartilhar.');}}
+function shareOutput(){if(!currentOutput){alert('Gere um texto primeiro.');return;}shareText(currentOutput);}
+function productText(p){return `${p.name} — ${money(p.price)}${p.desc?'\n'+p.desc:''}\nConsulte disponibilidade com nossa loja!`;}
+function shareProduct(id){const p=products.find(x=>x.id===id);if(p)shareText(productText(p));}
+function shareStore(){if(!products.length){alert('Cadastre produtos antes de compartilhar.');return;}shareText('Confira alguns produtos da nossa loja:\n\n'+products.map(productText).join('\n\n'));}
+
+function showAuthError(message){const el=document.getElementById('authError');el.textContent=message;el.style.display='block';}
+function setAuthMode(mode){authMode=mode;document.getElementById('authError').style.display='none';document.getElementById('authTitle').textContent=mode==='login'?'Entrar na sua loja':'Criar sua conta';document.getElementById('authSubtitle').textContent=mode==='login'?'Acesse seus produtos, estoque e vendas com segurança.':'Cadastre seu e-mail e crie uma senha para sua loja.';document.getElementById('authSubmit').textContent=mode==='login'?'Entrar':'Criar conta';document.getElementById('authToggle').textContent=mode==='login'?'Ainda não tenho conta — Criar cadastro':'Já tenho conta — Fazer login';document.getElementById('authPassword').autocomplete=mode==='login'?'current-password':'new-password';}
+document.getElementById('authToggle').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
+document.getElementById('authForm').addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('authEmail').value.trim();const password=document.getElementById('authPassword').value;const btn=document.getElementById('authSubmit');btn.disabled=true;btn.textContent='Aguarde...';document.getElementById('authError').style.display='none';try{if(!supabaseClient)throw new Error('Não foi possível iniciar a conexão. Atualize a página.');let result;if(authMode==='signup')result=await supabaseClient.auth.signUp({email,password});else result=await supabaseClient.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(authMode==='signup'&&!result.data.session){showAuthError('Cadastro criado! Confira seu e-mail para confirmar a conta. Depois volte aqui e faça login.');return;}await handleSignedIn(result.data.user||result.data.session?.user);}catch(err){showAuthError(err.message||'Não foi possível concluir. Confira o e-mail e a senha.');}finally{btn.disabled=false;btn.textContent=authMode==='login'?'Entrar':'Criar conta';}});
+async function handleSignedIn(user){if(!user)return;currentUser=user;products=[];sales=[];cloudReady=false;salesCloudReady=false;render();renderSales();document.getElementById('authScreen').style.display='none';document.getElementById('signedEmail').textContent=user.email||'Conta conectada';await loadCloudProducts();if(cloudReady)await loadCloudSales();}
+document.getElementById('signOutBtn').addEventListener('click',async()=>{if(supabaseClient)await supabaseClient.auth.signOut();currentUser=null;cloudReady=false;salesCloudReady=false;products=[];sales=[];render();renderSales();document.getElementById('signedEmail').textContent='Acesso protegido';document.getElementById('authScreen').style.display='grid';setAuthMode('login');});
+async function initializeAuth(){if(!supabaseClient){document.getElementById('authScreen').style.display='grid';showAuthError('Biblioteca de conexão indisponível. Verifique a internet.');return;}const {data,error}=await supabaseClient.auth.getSession();if(error){document.getElementById('authScreen').style.display='grid';showAuthError(error.message);return;}if(data.session)await handleSignedIn(data.session.user);else{document.getElementById('authScreen').style.display='grid';setAuthMode('login');}}
+supabaseClient?.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'&&session?.user&&currentUser?.id!==session.user.id){setTimeout(()=>handleSignedIn(session.user),0);}});
+
+render();
+renderSales();
+const savedStorePhone=document.getElementById('storeWhatsApp');if(savedStorePhone)savedStorePhone.value=localStorage.getItem(STORE_PHONE_KEY)||'';
+</script>
+<script>
+window.addEventListener('load',async()=>{await initializeAuth();});
+</script>
+</body>
+</html>
